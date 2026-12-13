@@ -1,0 +1,146 @@
+# Production stack for one VPS (Part E): Caddy (HTTPS) → web (Next.js) and api (NestJS), PostgreSQL, Redis,
+# S3-compatible storage, and the daily backup job. Secrets come from .env.production (never committed).
+#
+#   cp .env.production.example .env.production   # fill in every value
+#   docker compose -f docker-compose.prod.yml --env-file .env.production build
+#   docker compose -f docker-compose.prod.yml --env-file .env.production run --rm migrate          # deploy step
+#   docker compose -f docker-compose.prod.yml --env-file .env.production run --rm migrate pnpm seed  # first install only (SEED_MODE=production)
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d
+name: dockter-prod
+
+x-api-env: &api-env
+  NODE_ENV: production
+  DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+  REDIS_URL: redis://redis:6379
+  S3_ENDPOINT: ${S3_ENDPOINT}
+  S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT}
+  S3_REGION: ${S3_REGION}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+  S3_SECRET_KEY: ${S3_SECRET_KEY}
+  S3_BUCKET: ${S3_BUCKET}
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+  JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+  FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY}
+  NATIONAL_ID_HMAC_KEY: ${NATIONAL_ID_HMAC_KEY}
+  REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+  WEB_ORIGIN: https://${DOMAIN}
+  WEB_INTERNAL_URL: http://web:3000
+  PUBLIC_MEDIA_BASE_URL: https://${DOMAIN}/api/v1/public/media
+  COOKIE_SECURE: "true"
+  ERROR_WEBHOOK_URL: ${ERROR_WEBHOOK_URL:-}
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, api]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        API_URL: http://api:4000
+        SITE_URL: https://${DOMAIN}
+        PUBLIC_MEDIA_BASE_URL: https://${DOMAIN}/api/v1/public/media
+    image: ${IMAGE_PREFIX:-dockter}-web:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:4000
+      SITE_URL: https://${DOMAIN}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+    depends_on:
+      api: { condition: service_healthy }
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: runtime }
+    image: ${IMAGE_PREFIX:-dockter}-api:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment: *api-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  migrate:
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: migrate }
+    image: ${IMAGE_PREFIX:-dockter}-migrate:${IMAGE_TAG:-latest}
+    profiles: ["tools"]
+    environment:
+      <<: *api-env
+      SEED_MODE: production
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_DOCTOR_EMAIL: ${SEED_DOCTOR_EMAIL:-}
+      SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  # Self-hosted S3-compatible storage. Remove this service and point S3_* at a managed bucket
+  # (AWS S3, Cloudflare R2, Wasabi…) if you prefer; the API only needs the S3_* variables.
+  storage:
+    image: versity/versitygw:v1.8.0
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - mkdir -p /data/${S3_BUCKET} && exec versitygw --access ${S3_ACCESS_KEY} --secret ${S3_SECRET_KEY} --port :9000 posix /data
+    volumes: [storagedata:/data]
+
+  backup:
+    build: { context: ./docker/backup }
+    image: ${IMAGE_PREFIX:-dockter}-backup:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      BACKUP_HOUR: ${BACKUP_HOUR:-02}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      RESTORE_TEST_WEEKDAY: ${RESTORE_TEST_WEEKDAY:-5}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
+      AWS_DEFAULT_REGION: ${BACKUP_S3_REGION:-us-east-1}
+    volumes: [backups:/backups]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  redisdata:
+  storagedata:
+  backups:
+  caddy_data:
+  caddy_config:

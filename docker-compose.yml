@@ -1,0 +1,47 @@
+# Local development services. Start with: docker compose up -d
+name: dockter
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: dockter
+      POSTGRES_PASSWORD: dockter
+      POSTGRES_DB: dockter
+    ports:
+      - "5440:5432" # host ports chosen to avoid clashing with other local projects
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dockter -d dockter"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # S3-compatible object storage for uploads. MinIO no longer publishes free Docker images, so local
+  # development uses the open-source Versity S3 Gateway (posix backend: each top-level folder is a bucket).
+  # Any S3-compatible service (MinIO, AWS S3, Cloudflare R2, Garage) works with the same S3_* variables.
+  storage:
+    image: versity/versitygw:v1.8.0
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - mkdir -p /data/uploads && exec versitygw --access dockter --secret dockter-secret --port :9000 posix /data
+    ports:
+      - "9010:9000"
+    volumes:
+      - storagedata:/data
+
+volumes:
+  pgdata:
+  storagedata:

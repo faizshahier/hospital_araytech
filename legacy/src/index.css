@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-rtl: "Vazirmatn", Tahoma, sans-serif;
+  --color-navy: #16175c;
+  --color-blue: #4b2fe0;
+  --color-cream: #f3efc9;
+  --color-lavender: #8e95ea;
+  --color-lavender-light: #ecedfc;
+  --color-page: #f6f6f8;
+  --color-gray: #5d6080;
+  --animate-spin-slow: spin 18s linear infinite;
+}
+
+body {
+  @apply bg-page font-sans text-navy antialiased;
+}
+
+@layer base {
+  /* Tailwind v4 gives buttons the normal arrow cursor; show the hand like links do */
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  /* A clear ring when moving through the page with the keyboard (Tab). Mouse clicks don't show it.
+     The colour is set all the time (indigo; white on the dark navy panels) and focus only switches
+     the ring on — otherwise buttons with a colour transition would fade the ring in from white. */
+  * {
+    outline-color: var(--color-blue);
+  }
+  .bg-navy * {
+    outline-color: white;
+  }
+  :focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 3px;
+  }
+}
+
+/* Big white or grey rounded panel that holds each section */
+@layer components {
+  .panel {
+    @apply mx-auto mt-4 max-w-6xl rounded-[2rem] px-6 py-16 sm:px-14 lg:py-24;
+  }
+  .heading {
+    @apply text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl;
+  }
+}
+
+/* Dari and Pashto (right-to-left) */
+[dir="rtl"] body,
+[dir="rtl"] .font-serif {
+  font-family: var(--font-rtl);
+}
+/* Arabic-script letters join together, so: no letter spacing, no slanted text */
+[dir="rtl"] * {
+  letter-spacing: 0 !important;
+}
+[dir="rtl"] .italic {
+  font-style: normal;
+}
+/* The soft accent words in headings become a lighter weight + indigo instead of italic */
+[dir="rtl"] h1 .font-serif {
+  font-weight: 400;
+  color: var(--color-blue);
+}
+/* Arabic script is taller, so headings need more line height */
+[dir="rtl"] h1,
+[dir="rtl"] .heading {
+  line-height: 1.4;
+}

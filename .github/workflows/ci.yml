@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: dockter
+          POSTGRES_PASSWORD: dockter
+          POSTGRES_DB: dockter_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U dockter -d dockter_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://dockter:dockter@localhost:5432/dockter_test
+      TEST_DATABASE_URL: postgresql://dockter:dockter@localhost:5432/dockter_test
+      REDIS_URL: redis://localhost:6379
+      WEB_ORIGIN: http://localhost:3000
+      JWT_ACCESS_SECRET: ci-access-secret-0123456789-0123456789
+      JWT_REFRESH_SECRET: ci-refresh-secret-0123456789-0123456789
+      FIELD_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      NATIONAL_ID_HMAC_KEY: ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=
+      REVALIDATE_SECRET: ci-revalidate-secret-0123456789
+      SEED_USER_PASSWORD: Ci-Seed-Password-2026
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - name: Lint
+        run: pnpm lint
+      - name: Type-check
+        run: pnpm typecheck
+      - name: Unit and integration tests
+        run: pnpm test
+      - name: API end-to-end tests
+        run: pnpm test:e2e
+      - name: Build
+        run: pnpm build
+
+  docker:
+    # The production images must keep building (Part E). Runs on main only; pull requests run the checks above.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with: { context: ., file: apps/api/Dockerfile, target: runtime, push: false, cache-from: "type=gha,scope=api", cache-to: "type=gha,scope=api,mode=max" }
+      - uses: docker/build-push-action@v6
+        with: { context: ., file: apps/web/Dockerfile, push: false, cache-from: "type=gha,scope=web", cache-to: "type=gha,scope=web,mode=max" }
+      - uses: docker/build-push-action@v6
+        with: { context: docker/backup, push: false }

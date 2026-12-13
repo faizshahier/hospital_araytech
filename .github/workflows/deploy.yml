@@ -1,0 +1,118 @@
+name: Deploy
+
+# Builds the images, pushes them to GitHub Container Registry, then on the server: pulls them, runs database
+# migrations as a separate step (never from the app), restarts the stack and checks the health endpoint.
+# Staging and production are GitHub Environments with their own secrets/variables (and required reviewers on production).
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        type: choice
+        options: [staging, production]
+        default: staging
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: deploy-${{ github.event.inputs.environment || 'production' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  TARGET: ${{ github.event.inputs.environment || 'production' }}
+  IMAGE_PREFIX: ghcr.io/${{ github.repository }}
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'production' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: API
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          target: runtime
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-api:${{ env.IMAGE_TAG }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+      - name: Migrations
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          target: migrate
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-migrate:${{ env.IMAGE_TAG }}
+          cache-from: type=gha,scope=api
+      - name: Web
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-web:${{ env.IMAGE_TAG }}
+          build-args: |
+            API_URL=http://api:4000
+            SITE_URL=https://${{ vars.DOMAIN }}
+            PUBLIC_MEDIA_BASE_URL=https://${{ vars.DOMAIN }}/api/v1/public/media
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+      - name: Backup job
+        uses: docker/build-push-action@v6
+        with:
+          context: docker/backup
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-backup:${{ env.IMAGE_TAG }}
+
+  deploy:
+    needs: images
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event.inputs.environment || 'production' }}
+      url: https://${{ vars.DOMAIN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH key
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Copy stack files
+        run: |
+          ssh ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "mkdir -p ${{ vars.DEPLOY_DIR }}/docker"
+          scp docker-compose.prod.yml ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ vars.DEPLOY_DIR }}/
+          scp -r docker/caddy docker/postgres ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ vars.DEPLOY_DIR }}/docker/
+      - name: Pull, migrate, restart
+        run: |
+          ssh ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} bash -se <<'REMOTE'
+          set -euo pipefail
+          cd "${{ vars.DEPLOY_DIR }}"
+          export IMAGE_PREFIX="${{ env.IMAGE_PREFIX }}" IMAGE_TAG="${{ env.IMAGE_TAG }}"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          dc="docker compose -f docker-compose.prod.yml --env-file .env.production"
+          $dc pull api web backup migrate
+          $dc run --rm migrate            # prisma migrate deploy — the app never migrates by itself
+          $dc up -d --remove-orphans
+          docker image prune -f
+          REMOTE
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "https://${{ vars.DOMAIN }}/api/v1/health" >/dev/null; then echo "healthy"; exit 0; fi
+            sleep 5
+          done
+          echo "health check failed" >&2; exit 1

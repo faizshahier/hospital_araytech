@@ -1,0 +1,558 @@
+@import "tailwindcss";
+
+/* dark: follows the user's saved theme (data-theme on <html>), else the system setting. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * Design tokens. Brand colours come from the legacy site (legacy/src/index.css).
+ * The clinic dashboard uses only the semantic tokens (background, surface, foreground…), so the theme can be
+ * swapped for the attached UI design later by changing these values only.
+ */
+:root {
+  --brand-navy: #16175c;
+  --brand-blue: #4b2fe0;
+  --brand-cream: #f3efc9;
+  --brand-lavender: #8e95ea;
+  --brand-lavender-light: #ecedfc;
+  --brand-page: #f6f6f8;
+  --brand-gray: #5d6080;
+
+  --background: #eef0f6;
+  --surface: #ffffff;
+  --surface-muted: #f1f2fa;
+  --foreground: var(--brand-navy);
+  --muted: #555878;
+  /* "Ink": the main action, the selected tab and the dock are solid navy so they stand out from the white glass. */
+  --primary: var(--brand-navy);
+  --primary-foreground: #ffffff;
+  /* Indigo accent for links, focus and highlights. */
+  --accent: var(--brand-blue);
+  --border: rgb(22 23 92 / 0.1);
+  --border-strong: rgb(22 23 92 / 0.18);
+  --danger: #b42318;
+  --danger-surface: #fef3f2;
+  --success: #067647;
+  /* Text on success-tinted backgrounds (badges over glass) — darker for AA contrast. */
+  --success-ink: #04522f;
+  --ring: var(--brand-blue);
+  /* Chart series (validated categorical slots 1–3: blue, orange, aqua) */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #0b0c20;
+    --surface: #171936;
+    --surface-muted: #1f2147;
+    --foreground: #ecedfc;
+    --muted: #b0b3d9;
+    --primary: #ecedfc;
+    --primary-foreground: #11122e;
+    --accent: #a3a9f2;
+    --border: rgb(236 237 252 / 0.1);
+    --border-strong: rgb(236 237 252 / 0.18);
+    --danger: #fda29b;
+    --danger-surface: #3b1714;
+    --success: #75e0a7;
+    --success-ink: #8ce8b6;
+    --ring: #a3a9f2;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --background: #0b0c20;
+  --surface: #171936;
+  --surface-muted: #1f2147;
+  --foreground: #ecedfc;
+  --muted: #b0b3d9;
+  --primary: #ecedfc;
+  --primary-foreground: #11122e;
+  --accent: #a3a9f2;
+  --border: rgb(236 237 252 / 0.1);
+  --border-strong: rgb(236 237 252 / 0.18);
+  --danger: #fda29b;
+  --danger-surface: #3b1714;
+  --success: #75e0a7;
+  --success-ink: #8ce8b6;
+  --ring: #a3a9f2;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-rtl: var(--font-vazirmatn), Tahoma, sans-serif;
+
+  --color-navy: var(--brand-navy);
+  --color-blue: var(--brand-blue);
+  --color-cream: var(--brand-cream);
+  --color-lavender: var(--brand-lavender);
+  --color-lavender-light: var(--brand-lavender-light);
+  --color-page: var(--brand-page);
+  --color-gray: var(--brand-gray);
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-danger-surface: var(--danger-surface);
+  --color-success: var(--success);
+  --color-success-ink: var(--success-ink);
+  --color-ring: var(--ring);
+
+  --animate-spin-slow: spin 18s linear infinite;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+/* Dari and Pashto (right-to-left): Vazirmatn renders ښ ځ ړ ډ ږ ڼ correctly. */
+[dir="rtl"] body,
+[dir="rtl"] .font-serif {
+  font-family: var(--font-rtl);
+}
+/* Arabic-script letters join together: no letter spacing, no slanted text, taller lines. */
+[dir="rtl"] * {
+  letter-spacing: 0 !important;
+}
+[dir="rtl"] .italic {
+  font-style: normal;
+}
+[dir="rtl"] h1,
+[dir="rtl"] h2 {
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ───────────── Public website (legacy design, light only) ───────────── */
+/* The website keeps the legacy look in every colour scheme; only the admin area follows dark mode. */
+.theme-site {
+  --background: var(--brand-page);
+  --surface: #ffffff;
+  --foreground: var(--brand-navy);
+  --muted: var(--brand-gray);
+  --primary: var(--brand-blue);
+  --primary-foreground: #ffffff;
+  --border: rgb(22 23 92 / 0.12);
+  --ring: var(--brand-blue);
+  color-scheme: light;
+  background: var(--brand-page);
+  color: var(--brand-navy);
+}
+.theme-site .bg-navy :focus-visible {
+  outline-color: white;
+}
+
+@layer components {
+  /* Big white or grey rounded panel that holds each section */
+  .panel {
+    @apply mx-auto mt-4 max-w-6xl rounded-[2rem] px-6 py-16 sm:px-14 lg:py-24;
+  }
+  .heading {
+    @apply text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl;
+  }
+}
+
+/* Dari/Pashto: the soft accent words in headings become a lighter weight + indigo instead of italic */
+[dir="rtl"] h1 .font-serif {
+  font-weight: 400;
+  color: var(--brand-blue);
+}
+[dir="rtl"] .heading {
+  line-height: 1.4;
+}
+
+/* ───────────── Admin design system: white glass (all /admin screens) ───────────── */
+/*
+ * Soft white glass panels floating over a slowly drifting pastel mesh (lavender, mint, peach from the clinic
+ * palette). Main actions, the selected tab and the dock are solid navy "ink"; key figures sit on solid pastel
+ * tiles. Every admin component uses only these tokens, so the attached UI design (Part D3) can restyle the
+ * dashboard by changing values here. Readability: content panels stay mostly opaque; with no backdrop-filter
+ * support or "reduce transparency" the panels become solid white (or solid navy in dark mode).
+ */
+:root {
+  --glass-bg: rgb(255 255 255 / 0.66);
+  --glass-bg-strong: rgb(253 253 255 / 0.96);
+  --glass-bg-subtle: rgb(255 255 255 / 0.62);
+  --glass-border: rgb(255 255 255 / 0.85);
+  --glass-highlight: rgb(255 255 255 / 0.9);
+  --glass-shadow: 0 24px 48px -30px rgb(22 23 92 / 0.32), 0 2px 6px -2px rgb(22 23 92 / 0.06);
+  --glass-shadow-pop: 0 24px 60px -18px rgb(22 23 92 / 0.34), 0 2px 6px rgb(22 23 92 / 0.08);
+  --glass-blur: 16px;
+  --well: rgb(22 23 92 / 0.06);
+
+  /* The drifting mesh behind every admin screen */
+  --mesh-base: #eef0f6;
+  --mesh-a: #cdd2fb;
+  --mesh-b: #c6ebd9;
+  --mesh-c: #f8d5ca;
+
+  /* Solid pastel tiles for key figures; text on them is always navy */
+  --tile-sky: #cdd5ff;
+  --tile-mint: #bfe8d5;
+  --tile-lemon: #f3e8a8;
+  --tile-coral: #f8c9bb;
+  --tile-ink: #16175c;
+  --tile-ink-2: #2b2d8a;
+
+  /* The dock (navy pill on the start side; a bar at the bottom on phones) */
+  --dock-bg: #16175c;
+  --dock-fg: #f3f4ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass-bg: rgb(255 255 255 / 0.055);
+    --glass-bg-strong: rgb(27 29 64 / 0.97);
+    --glass-bg-subtle: rgb(255 255 255 / 0.07);
+    --glass-border: rgb(255 255 255 / 0.09);
+    --glass-highlight: rgb(255 255 255 / 0.06);
+    --glass-shadow: 0 24px 48px -30px rgb(0 0 0 / 0.75), 0 2px 6px -2px rgb(0 0 0 / 0.3);
+    --glass-shadow-pop: 0 24px 60px -18px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.08);
+    --well: rgb(255 255 255 / 0.07);
+    --mesh-base: #0b0c20;
+    --mesh-a: rgb(75 47 224 / 0.34);
+    --mesh-b: rgb(46 160 128 / 0.2);
+    --mesh-c: rgb(230 120 95 / 0.13);
+    --tile-ink: #232570;
+    --tile-ink-2: #3a3db0;
+    --dock-bg: rgb(255 255 255 / 0.09);
+    --dock-fg: #ecedfc;
+  }
+}
+:root[data-theme="dark"] {
+  --glass-bg: rgb(255 255 255 / 0.055);
+  --glass-bg-strong: rgb(27 29 64 / 0.97);
+  --glass-bg-subtle: rgb(255 255 255 / 0.07);
+  --glass-border: rgb(255 255 255 / 0.09);
+  --glass-highlight: rgb(255 255 255 / 0.06);
+  --glass-shadow: 0 24px 48px -30px rgb(0 0 0 / 0.75), 0 2px 6px -2px rgb(0 0 0 / 0.3);
+  --glass-shadow-pop: 0 24px 60px -18px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.08);
+  --well: rgb(255 255 255 / 0.07);
+  --mesh-base: #0b0c20;
+  --mesh-a: rgb(75 47 224 / 0.34);
+  --mesh-b: rgb(46 160 128 / 0.2);
+  --mesh-c: rgb(230 120 95 / 0.13);
+  --tile-ink: #232570;
+  --tile-ink-2: #3a3db0;
+  --dock-bg: rgb(255 255 255 / 0.09);
+  --dock-fg: #ecedfc;
+}
+
+@utility glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+/* Dialogs, menus and popovers: nearly solid, a stronger lift. */
+@utility glass-strong {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow-pop);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(150%);
+  backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(150%);
+}
+/* Subtle glass for controls inside a panel: no blur of its own (no nested blur layers). */
+@utility glass-subtle {
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--border);
+}
+/* A recessed area inside a panel (segmented controls, empty meters). */
+@utility well {
+  background: var(--well);
+}
+
+/*
+ * Solid pastel tiles. A tile re-points the colour tokens its contents read, so text, muted text, borders and
+ * badges inside it stay readable (navy on pastel in both themes).
+ */
+@utility tile {
+  --foreground: #16175c;
+  --muted: rgb(22 23 92 / 0.78);
+  --border: rgb(22 23 92 / 0.14);
+  --border-strong: rgb(22 23 92 / 0.24);
+  --well: rgb(22 23 92 / 0.09);
+  --primary: #16175c;
+  --primary-foreground: #ffffff;
+  --success-ink: #04522f;
+  --danger: #8f2a1c;
+  --ring: #16175c;
+  color: var(--foreground);
+  color-scheme: light;
+}
+@utility tile-sky {
+  background: var(--tile-sky);
+}
+@utility tile-mint {
+  background: var(--tile-mint);
+}
+@utility tile-lemon {
+  background: var(--tile-lemon);
+}
+@utility tile-coral {
+  background: var(--tile-coral);
+}
+/* The deep navy tile (highlights such as today's progress): light text. */
+@utility tile-ink {
+  --foreground: #f3f4ff;
+  --muted: rgb(243 244 255 / 0.8);
+  --border: rgb(255 255 255 / 0.14);
+  --border-strong: rgb(255 255 255 / 0.24);
+  --well: rgb(255 255 255 / 0.12);
+  --primary: #f3f4ff;
+  --primary-foreground: #16175c;
+  --ring: #ffffff;
+  color: var(--foreground);
+  color-scheme: dark;
+  background:
+    radial-gradient(110% 130% at 100% 0%, rgb(142 149 234 / 0.38), transparent 58%),
+    linear-gradient(140deg, var(--tile-ink-2), var(--tile-ink));
+}
+
+/* One fixed mesh layer behind the whole admin area (pseudo-elements, so content is never transformed).
+   Three soft colour fields drift slowly; they mirror in Dari/Pashto and stop for "reduce motion". */
+.admin-backdrop {
+  position: relative;
+  isolation: isolate;
+  background: var(--mesh-base);
+}
+.admin-backdrop::before,
+.admin-backdrop::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+.admin-backdrop::before {
+  width: 64vmax;
+  height: 64vmax;
+  inset-inline-start: -18vmax;
+  top: -24vmax;
+  background:
+    radial-gradient(closest-side, var(--mesh-a), transparent),
+    radial-gradient(22% 22% at 70% 72%, var(--mesh-c), transparent);
+  animation: admin-drift-a 28s ease-in-out infinite alternate;
+}
+.admin-backdrop::after {
+  width: 72vmax;
+  height: 72vmax;
+  inset-inline-end: -24vmax;
+  bottom: -30vmax;
+  background: radial-gradient(closest-side, var(--mesh-b), transparent);
+  animation: admin-drift-b 34s ease-in-out infinite alternate;
+}
+@keyframes admin-drift-a {
+  to {
+    transform: translate3d(8vmax, 6vmax, 0) scale(1.08);
+  }
+}
+@keyframes admin-drift-b {
+  to {
+    transform: translate3d(-7vmax, -5vmax, 0) scale(1.1);
+  }
+}
+
+@layer components {
+/* Dock buttons: round, dimmed until hovered, focused or current. */
+.dock-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  color: var(--dock-fg);
+  opacity: 0.78;
+  transition:
+    opacity 0.2s,
+    background-color 0.2s;
+}
+.dock-btn:hover,
+.dock-btn:focus-visible,
+.dock-btn[aria-current="page"],
+.dock-btn[aria-expanded="true"] {
+  opacity: 1;
+  background: rgb(255 255 255 / 0.14);
+}
+.dock-btn:focus-visible {
+  outline-color: var(--dock-fg);
+}
+.dock-btn[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 3px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--tile-mint);
+}
+/* Name of a dock button, shown beside it on hover or focus (desktop). */
+.dock-tip {
+  position: absolute;
+  inset-inline-start: calc(100% + 14px);
+  top: 50%;
+  translate: 0 -50%;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--glass-bg-strong);
+  color: var(--foreground);
+  box-shadow: var(--glass-shadow-pop);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.dock-btn:hover .dock-tip,
+.dock-btn:focus-visible .dock-tip {
+  opacity: 1;
+}
+@media (max-width: 1023.98px) {
+  .dock-btn[aria-current="page"]::after {
+    inset-inline-end: auto;
+    left: 50%;
+    top: auto;
+    bottom: 3px;
+    margin: 0 0 0 -2.5px;
+  }
+  .dock-tip {
+    display: none;
+  }
+}
+}
+
+/* A dot that sends out a soft ring (live counters). */
+.ping::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0;
+  animation: ping-ring 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+@keyframes ping-ring {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  80%,
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* The theme switch draws its own circular wipe: no default cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-backdrop::before,
+  .admin-backdrop::after,
+  .ping::after {
+    animation: none;
+  }
+}
+
+@layer utilities {
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass,
+    .glass-strong {
+      background: var(--surface);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass,
+    .glass-strong {
+      background: var(--surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .glass-subtle {
+      background: var(--surface-muted);
+    }
+  }
+}
+
+/* Printed reports and their PDFs always use the light palette, whatever the screen theme. */
+.print-light {
+  --surface: #ffffff;
+  --foreground: #16175c;
+  --muted: #5d6080;
+  --border: rgb(22 23 92 / 0.14);
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --danger: #b42318;
+  --success: #067647;
+  --success-ink: #04522f;
+  color-scheme: light;
+}

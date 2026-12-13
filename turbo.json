@@ -1,0 +1,63 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalEnv": [
+    "NODE_ENV"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**",
+        ".next/**",
+        "!.next/cache/**",
+        "generated/**"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "lint": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "test": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "dev": {
+      "dependsOn": [
+        "^build"
+      ],
+      "cache": false,
+      "persistent": true
+    }
+  },
+  "globalPassThroughEnv": [
+    "DATABASE_URL",
+    "TEST_DATABASE_URL",
+    "REDIS_URL",
+    "WEB_ORIGIN",
+    "API_URL",
+    "API_PORT",
+    "JWT_ACCESS_SECRET",
+    "JWT_REFRESH_SECRET",
+    "FIELD_ENCRYPTION_KEY",
+    "NATIONAL_ID_HMAC_KEY",
+    "REVALIDATE_SECRET",
+    "COOKIE_SECURE",
+    "COOKIE_DOMAIN",
+    "SEED_USER_PASSWORD",
+    "S3_*",
+    "LOG_LEVEL",
+    "NEXT_TELEMETRY_DISABLED"
+  ],
+  "globalDependencies": [
+    ".env"
+  ]
+}

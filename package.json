@@ -1,0 +1,36 @@
+{
+  "name": "dockter",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@dockter/api --filter=@dockter/web",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @dockter/api test:e2e",
+    "db:generate": "pnpm --filter @dockter/db generate",
+    "db:migrate": "pnpm --filter @dockter/db migrate:dev",
+    "db:deploy": "pnpm --filter @dockter/db migrate:deploy",
+    "db:seed": "pnpm --filter @dockter/db seed",
+    "db:reset": "pnpm --filter @dockter/db reset",
+    "api:client": "pnpm --filter @dockter/web api:client",
+    "format": "prettier --write .",
+    "a11y": "node scripts/a11y-audit.mjs",
+    "photos:load": "node scripts/load-site-photos.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.6",
+    "axe-core": "4.14.1",
+    "eslint": "10.15.0",
+    "prettier": "3.10.1",
+    "puppeteer-core": "25.19.0",
+    "turbo": "2.11.13",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.73.0"
+  }
+}

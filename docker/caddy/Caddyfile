@@ -1,0 +1,42 @@
+# HTTPS reverse proxy. Caddy obtains and renews the Let's Encrypt certificate for $DOMAIN automatically.
+{
+	email {$ACME_EMAIL}
+}
+
+# Private files (patient documents, exports) are downloaded with short-lived signed S3 links. They are served
+# from their own host so the signature (which covers host and path) stays valid through the proxy.
+files.{$DOMAIN} {
+	reverse_proxy storage:9000
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# The API is reached on the same origin, so auth cookies stay first-party and CORS stays closed.
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+	# Swagger is for staff and developers only: block it on the public domain (use an SSH tunnel to api:4000/api/docs).
+	handle /api/docs* {
+		respond 404
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
