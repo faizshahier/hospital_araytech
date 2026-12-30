@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { use, useState } from "react";
 import { FaDownload, FaPen, FaPlus, FaTrashCan, FaTriangleExclamation, FaUpload } from "react-icons/fa6";
-import { ALLERGY_SEVERITY, DOCUMENT_KINDS, LOCALE_INFO, PERMISSIONS, formatDigits, type Locale, type PatientProfile } from "@dockter/shared";
+import { ALLERGY_SEVERITY, DOCUMENT_KINDS, LOCALE_INFO, PERMISSIONS, formatDigits, type Locale, type PatientProfile } from "@arya-hms/shared";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useMe } from "@/lib/api/auth";
 import {

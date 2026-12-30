@@ -1,5 +1,5 @@
 import { Workbook, type Worksheet } from "exceljs";
-import { reportLabels, type Cell, type CellKind, type ReportDocument } from "@dockter/shared";
+import { reportLabels, type Cell, type CellKind, type ReportDocument } from "@arya-hms/shared";
 
 const FORMATS: Record<CellKind, string | undefined> = { money: "#,##0.00", count: "#,##0", percent: "0.0%", text: undefined };
 

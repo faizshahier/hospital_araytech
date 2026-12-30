@@ -10,7 +10,7 @@ export default defineConfig({
       NODE_ENV: "test",
       DATABASE_URL: "postgresql://unit-tests-do-not-connect",
       REDIS_URL: "redis://unit-tests-do-not-connect",
-      WEB_ORIGIN: "http://localhost:3000",
+      WEB_ORIGIN: "http://localhost:3200",
       JWT_ACCESS_SECRET: "unit-test-access-secret-0123456789abcdef",
       JWT_REFRESH_SECRET: "unit-test-refresh-secret-0123456789abcdef",
       FIELD_ENCRYPTION_KEY: Buffer.alloc(32).toString("base64"),

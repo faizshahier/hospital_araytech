@@ -9,8 +9,8 @@ import { Test } from "@nestjs/testing";
 import argon2 from "argon2";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { ALL_PERMISSIONS, DEFAULT_ROLE_PERMISSIONS, permissionGroup } from "@dockter/shared";
-import { createPrismaClient, type PrismaClient } from "@dockter/db";
+import { ALL_PERMISSIONS, DEFAULT_ROLE_PERMISSIONS, permissionGroup } from "@arya-hms/shared";
+import { createPrismaClient, type PrismaClient } from "@arya-hms/db";
 import { AppModule } from "../../src/app.module";
 import { configureApp } from "../../src/bootstrap";
 

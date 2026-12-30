@@ -12,7 +12,7 @@ import {
   FaUserDoctor,
   FaUsers,
 } from "react-icons/fa6";
-import { PERMISSIONS, type PermissionKey } from "@dockter/shared";
+import { PERMISSIONS, type PermissionKey } from "@arya-hms/shared";
 
 export interface AdminNavItem {
   key: "dashboard" | "patients" | "appointments" | "doctors" | "services" | "medical" | "billing" | "reports" | "website" | "users" | "settings";

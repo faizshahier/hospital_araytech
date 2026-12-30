@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { AuditRow, ClinicSettingsInput, ClinicSettingsView, CreateRoleInput, CreateUserInput, NotificationView, UpdateRoleInput, UpdateUserInput } from "@dockter/shared";
+import type { AuditRow, ClinicSettingsInput, ClinicSettingsView, CreateRoleInput, CreateUserInput, NotificationView, UpdateRoleInput, UpdateUserInput } from "@arya-hms/shared";
 import { call, send } from "./clinic";
 
 export interface UserRow {

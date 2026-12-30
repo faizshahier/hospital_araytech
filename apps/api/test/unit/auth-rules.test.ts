@@ -2,7 +2,7 @@ import { HttpException, HttpStatus } from "@nestjs/common";
 import type { ExecutionContext } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_ROLE_PERMISSIONS, PERMISSIONS } from "@dockter/shared";
+import { DEFAULT_ROLE_PERMISSIONS, PERMISSIONS } from "@arya-hms/shared";
 
 import { AppError } from "../../src/common/app-error";
 import { ANY_PERMISSIONS, REQUIRED_PERMISSIONS } from "../../src/common/decorators";

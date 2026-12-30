@@ -2,7 +2,7 @@
 
 import { useLocale } from "next-intl";
 import { forwardRef } from "react";
-import { formatMoney, normalizeMoney, type Locale } from "@dockter/shared";
+import { formatMoney, normalizeMoney, type Locale } from "@arya-hms/shared";
 import { useMe } from "@/lib/api/auth";
 import { digitsFor } from "@/lib/format";
 import { Input } from "../ui/field";

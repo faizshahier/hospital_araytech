@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { FaTriangleExclamation } from "react-icons/fa6";
-import { LOCALES, LOCALE_INFO, type Locale } from "@dockter/shared";
+import { LOCALES, LOCALE_INFO, type Locale } from "@arya-hms/shared";
 import { inputClass } from "./field";
 
 export type LocaleValues = Partial<Record<Locale, string>>;

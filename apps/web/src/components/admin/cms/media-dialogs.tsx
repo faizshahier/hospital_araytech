@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { FaCheck, FaCloudArrowUp, FaImage, FaTriangleExclamation } from "react-icons/fa6";
-import type { CmsMedia, CropInput, LocalizedText } from "@dockter/shared";
+import type { CmsMedia, CropInput, LocalizedText } from "@arya-hms/shared";
 import { useMediaLibrary, useUpdateMedia, useUploadMedia } from "@/lib/api/cms";
 import { useRuntimeMessage } from "@/lib/use-message";
 import { Button } from "../ui/button";

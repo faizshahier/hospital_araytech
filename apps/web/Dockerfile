@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Web image (Next.js, standalone server) built from the monorepo root:
 #   docker build -f apps/web/Dockerfile --build-arg API_URL=http://api:4000 \
-#     --build-arg PUBLIC_MEDIA_BASE_URL=https://clinic.example/api/v1/public/media -t dockter-web .
+#     --build-arg PUBLIC_MEDIA_BASE_URL=https://clinic.example/api/v1/public/media -t arya-hms-web .
 # API_URL and PUBLIC_MEDIA_BASE_URL are read when the app is built (rewrites and image hosts), so pass them here.
 
 FROM node:24-bookworm-slim AS base
@@ -16,7 +16,7 @@ ARG SITE_URL=http://localhost
 ENV API_URL=$API_URL PUBLIC_MEDIA_BASE_URL=$PUBLIC_MEDIA_BASE_URL SITE_URL=$SITE_URL NEXT_PUBLIC_SITE_URL=$SITE_URL NEXT_OUTPUT=standalone
 COPY . .
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
-RUN pnpm --filter @dockter/shared build && pnpm --filter @dockter/web build
+RUN pnpm --filter @arya-hms/shared build && pnpm --filter @arya-hms/web build
 
 FROM node:24-bookworm-slim AS runtime
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1

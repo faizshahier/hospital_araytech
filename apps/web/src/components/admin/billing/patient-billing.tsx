@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaFileInvoice, FaHandHoldingDollar } from "react-icons/fa6";
-import { moneyToMinor, type PatientSummary } from "@dockter/shared";
+import { moneyToMinor, type PatientSummary } from "@arya-hms/shared";
 import { usePatientBilling } from "@/lib/api/billing";
 import { Button } from "../ui/button";
 import { Card, CardHeader } from "../ui/card";

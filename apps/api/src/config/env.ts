@@ -14,7 +14,7 @@ const bool = z.enum(["true", "false"]).transform((v) => v === "true");
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  API_PORT: z.coerce.number().int().default(4000),
+  API_PORT: z.coerce.number().int().default(4200),
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().min(1),
   /** Comma-separated list of allowed browser origins (the website domain only). */
@@ -37,19 +37,19 @@ const envSchema = z.object({
   /** Website booking requests allowed per IP per 10 minutes. */
   BOOKING_RATE_LIMIT: z.coerce.number().int().default(5),
   /** Clinic whose content the public website shows (one clinic today; domain mapping later). */
-  PUBLIC_CLINIC_SLUG: z.string().default("dockter-clinic"),
+  PUBLIC_CLINIC_SLUG: z.string().default("arya-hms"),
   /** Base URL where public media files are served (CDN or the public bucket). */
-  PUBLIC_MEDIA_BASE_URL: z.string().default("http://localhost:4000/api/v1/public/media"),
+  PUBLIC_MEDIA_BASE_URL: z.string().default("http://localhost:4200/api/v1/public/media"),
   /** S3-compatible storage for uploads (private bucket). */
-  S3_ENDPOINT: z.string().default("http://localhost:9010"),
+  S3_ENDPOINT: z.string().default("http://localhost:9020"),
   S3_REGION: z.string().default("us-east-1"),
-  S3_ACCESS_KEY: z.string().default("dockter"),
-  S3_SECRET_KEY: z.string().default("dockter-secret"),
+  S3_ACCESS_KEY: z.string().default("hospital"),
+  S3_SECRET_KEY: z.string().default("hospital-secret"),
   S3_BUCKET: z.string().default("uploads"),
   /** Address browsers use for signed download links of private files (defaults to S3_ENDPOINT). */
   S3_PUBLIC_ENDPOINT: z.string().optional(),
   /** Where the API reaches the web app to refresh the website after a publish (server to server). */
-  WEB_INTERNAL_URL: z.string().default("http://localhost:3000"),
+  WEB_INTERNAL_URL: z.string().default("http://localhost:3200"),
   /** Chrome/Chromium/Edge for server-side PDFs; found automatically when unset. */
   CHROME_PATH: z.string().optional(),
   /** "off" stops this process from running report exports (e.g. a second API instance). */

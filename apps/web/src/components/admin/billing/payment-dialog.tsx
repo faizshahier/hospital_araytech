@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaCheck, FaPrint } from "react-icons/fa6";
-import { addMoney, moneyToMinor, type BillingPatientRef, type InvoiceView, type Locale, type PatientSummary, type PaymentView } from "@dockter/shared";
+import { addMoney, moneyToMinor, type BillingPatientRef, type InvoiceView, type Locale, type PatientSummary, type PaymentView } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { usePatientBilling, usePaymentMethods, useReceivePayment } from "@/lib/api/billing";
 import { patientName } from "@/lib/format";

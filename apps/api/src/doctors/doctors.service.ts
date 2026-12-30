@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
-import { Prisma } from "@dockter/db";
+import { Prisma } from "@arya-hms/db";
 import {
   ACTIVE_APPOINTMENT_STATUSES,
   fromZonedWallTime,
@@ -14,7 +14,7 @@ import {
   type PublicSlot,
   type SpecialtyData,
   type SpecialtyView,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { AppError } from "../common/app-error";
 import { Page } from "../common/page";
 import { ActivityService } from "../audit/activity.service";

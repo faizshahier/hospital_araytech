@@ -10,8 +10,8 @@ import { Test } from "@nestjs/testing";
 import argon2 from "argon2";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { ALL_PERMISSIONS, DEFAULT_ROLE_PERMISSIONS, permissionGroup, type SystemRoleKey } from "@dockter/shared";
-import { createPrismaClient, type PrismaClient } from "@dockter/db";
+import { ALL_PERMISSIONS, DEFAULT_ROLE_PERMISSIONS, permissionGroup, type SystemRoleKey } from "@arya-hms/shared";
+import { createPrismaClient, type PrismaClient } from "@arya-hms/db";
 import { AppModule } from "../../src/app.module";
 import { configureApp } from "../../src/bootstrap";
 
@@ -231,5 +231,111 @@ describe("medical records", () => {
     expect((await http().delete(`/api/v1/medical-records/${recordId}`).set(as("doctor"))).status).toBe(200);
     const history = await http().get(`/api/v1/patients/${patientId}/medical`).set(as("doctor"));
     expect(history.body.data.records.map((r: { id: string }) => r.id)).not.toContain(recordId);
+  });
+});
+
+describe("change history", () => {
+  type Revision = { entityType: string; entityId: string; action: string; changedBy: string; snapshot: Record<string, unknown> };
+  const history = async (entityId?: string): Promise<Revision[]> => {
+    const res = await http().get(`/api/v1/patients/${patientId}/medical-revisions`).query(entityId ? { entityId } : {}).set(as("doctor"));
+    expect(res.status).toBe(200);
+    return res.body.data;
+  };
+
+  it("keeps the replaced prescription, vitals and record, and the removed record", async () => {
+    const [rx] = await history(prescriptionId);
+    expect(rx).toMatchObject({ entityType: "prescription", action: "update", changedBy: "doctor" });
+    expect(rx!.snapshot).toMatchObject({ provisionalDiagnosis: "Lumbar disc prolapse L4-L5", items: [{ frequency: "BID", quantity: 10 }] });
+
+    const all = await history();
+    expect(all.find((r) => r.entityType === "visit_vitals")?.snapshot).toMatchObject({ bpSystolic: 130, temperatureC: 37 });
+    const records = all.filter((r) => r.entityType === "medical_record");
+    expect(records.map((r) => r.action)).toEqual(["delete", "update"]);
+    expect(records[0]!.snapshot).toMatchObject({ summary: "Improved" });
+    expect(records[1]!.snapshot).toMatchObject({ summary: "Radicular pain right leg", diagnoses: [{ description: "Sciatica" }] });
+  });
+
+  it("encrypts the copies, refuses to change them and hides them from other roles", async () => {
+    const row = await prisma.medicalRevision.findFirstOrThrow({ where: { entityId: prescriptionId } });
+    expect(row.snapshotEnc).not.toContain("Lumbar");
+    await expect(prisma.medicalRevision.update({ where: { id: row.id }, data: { action: "delete" } })).rejects.toThrow();
+    await expect(prisma.medicalRevision.delete({ where: { id: row.id } })).rejects.toThrow();
+    expect((await http().get(`/api/v1/patients/${patientId}/medical-revisions`).set(as("reception"))).status).toBe(403);
+  });
+
+  it("keeps every version when the same record is edited at the same moment", async () => {
+    const created = await http().post("/api/v1/medical-records").set(as("doctor")).send({ patientId, visitId, summary: "v0" });
+    const id = created.body.data.id as string;
+    const edits = await Promise.all(["v1", "v2", "v3"].map((summary) => http().patch(`/api/v1/medical-records/${id}`).set(as("doctor")).send({ summary, diagnoses: [], treatments: [] })));
+    expect(edits.map((r) => r.status)).toEqual([200, 200, 200]);
+    const current = (await http().get(`/api/v1/visits/${visitId}`).set(as("doctor"))).body.data.records.find((r: { id: string }) => r.id === id).summary;
+    const kept = (await history(id)).map((r) => r.snapshot.summary);
+    expect([current, ...kept].sort()).toEqual(["v0", "v1", "v2", "v3"]);
+  });
+});
+
+describe("allergy warning", () => {
+  it("refuses a matching medicine until a reason is written, and keeps a removed allergy", async () => {
+    const amoxicillin = (await http().post("/api/v1/medicines").set(as("doctor")).send({ dosageForm: "CAP", name: `Amoxil${run}`, strength: "500mg", genericName: "Amoxicillin" })).body.data.id;
+    const allergy = await http().post(`/api/v1/patients/${patientId}/allergies`).set(as("reception")).send({ allergen: "پنسلین", severity: "severe" });
+    expect(allergy.status).toBe(201);
+    const line = (id: string) => ({ medicineId: id, frequency: "TID", route: "ORAL" });
+    const write = (body: object) => http().post("/api/v1/prescriptions").set(as("doctor")).send({ visitId, ...body });
+
+    const refused = await write({ items: [line(medicineId), line(amoxicillin)] });
+    expect(refused.status).toBe(400);
+    expect(refused.body.error.details).toEqual([
+      { path: "items.1.medicineId", message: "validation.allergy_conflict" },
+      { path: "safetyOverrideReason", message: "validation.safety_reason_required" },
+    ]);
+    // Editing an existing prescription is checked too.
+    expect((await http().patch(`/api/v1/prescriptions/${prescriptionId}`).set(as("doctor")).send({ items: [line(amoxicillin)] })).status).toBe(400);
+
+    const safe = await write({ items: [line(medicineId)], safetyOverrideReason: "not needed" });
+    expect(safe.status).toBe(201);
+    expect(safe.body.data.safetyOverrideReason).toBeNull();
+
+    const forced = await write({ items: [line(amoxicillin)], safetyOverrideReason: "Tolerated before, observed" });
+    expect(forced.status).toBe(201);
+    expect(forced.body.data.safetyOverrideReason).toBe("Tolerated before, observed");
+    const stored = await prisma.prescription.findUniqueOrThrow({ where: { id: forced.body.data.id } });
+    expect(stored.safetyOverrideReasonEnc).not.toContain("Tolerated");
+
+    const allergyId = (await prisma.patientAllergy.findFirstOrThrow({ where: { patientId } })).id;
+    expect((await http().delete(`/api/v1/patients/${patientId}/allergies/${allergyId}`).set(as("reception"))).status).toBe(200);
+    const kept = await prisma.medicalRevision.findFirst({ where: { entityId: allergyId, action: "delete" } });
+    expect(kept?.entityType).toBe("patient_allergy");
+  });
+});
+
+describe("interaction warning", () => {
+  it("checks the lines against each other and against what the patient still takes", async () => {
+    const add = async (name: string, genericName: string) =>
+      (await http().post("/api/v1/medicines").set(as("doctor")).send({ dosageForm: "TAB", name: `${name}${run}`, genericName })).body.data.id as string;
+    const warfarin = await add("Warf", "Warfarin");
+    const ibuprofen = await add("Ibu", "Ibuprofen");
+    const line = (id: string, days?: number) => ({ medicineId: id, frequency: "OD", route: "ORAL", ...(days ? { durationValue: days, durationUnit: "days" } : {}) });
+    const write = (body: object) => http().post("/api/v1/prescriptions").set(as("doctor")).send({ visitId, ...body });
+
+    const together = await write({ items: [line(warfarin), line(ibuprofen)] });
+    expect(together.status).toBe(400);
+    expect(together.body.error.details).toEqual([
+      { path: "items.0.medicineId", message: "validation.interaction_conflict" },
+      { path: "items.1.medicineId", message: "validation.interaction_conflict" },
+      { path: "safetyOverrideReason", message: "validation.safety_reason_required" },
+    ]);
+
+    const first = await write({ items: [line(warfarin, 10)] });
+    expect(first.status).toBe(201);
+    expect((await write({ items: [line(ibuprofen)] })).status).toBe(400); // still taking warfarin
+    // Editing a prescription is not compared with its own old lines.
+    expect((await http().patch(`/api/v1/prescriptions/${first.body.data.id}`).set(as("doctor")).send({ items: [line(ibuprofen)] })).status).toBe(200);
+    expect((await http().patch(`/api/v1/prescriptions/${first.body.data.id}`).set(as("doctor")).send({ items: [line(warfarin, 10)] })).status).toBe(200);
+
+    const visit = await http().get(`/api/v1/visits/${visitId}`).set(as("doctor"));
+    expect(visit.body.data.currentMedicines).toEqual(expect.arrayContaining([expect.objectContaining({ genericName: "Warfarin" })]));
+
+    await prisma.prescription.update({ where: { id: first.body.data.id }, data: { issuedAt: new Date(Date.now() - 11 * 86_400_000) } });
+    expect((await write({ items: [line(ibuprofen)] })).status).toBe(201); // the 10 days are over
   });
 });

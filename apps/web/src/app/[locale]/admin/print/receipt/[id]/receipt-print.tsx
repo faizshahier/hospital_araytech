@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 import { FaArrowLeft, FaFilePdf, FaPrint } from "react-icons/fa6";
-import { moneyToMinor, type ReceiptPrintView } from "@dockter/shared";
+import { moneyToMinor, type ReceiptPrintView } from "@arya-hms/shared";
 import { markReceiptPrinted, useReceipt } from "@/lib/api/billing";
 import { useRuntimeMessage } from "@/lib/use-message";
 import { LoadingBlock } from "@/components/admin/ui/states";

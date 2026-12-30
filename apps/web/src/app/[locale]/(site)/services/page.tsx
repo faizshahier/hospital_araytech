@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { GoArrowUpRight } from "react-icons/go";
-import type { Locale } from "@dockter/shared";
+import type { Locale } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { CmsIcon } from "@/components/site/icons";
 import { RenderSections } from "@/components/site/render-sections";

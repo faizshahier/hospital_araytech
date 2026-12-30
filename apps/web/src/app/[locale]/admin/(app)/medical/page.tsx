@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { FaChevronLeft, FaChevronRight, FaPen, FaPlus } from "react-icons/fa6";
-import { PERMISSIONS, formatDigits, medicineLabel, type Locale, type MedicineView } from "@dockter/shared";
+import { PERMISSIONS, formatDigits, medicineLabel, type Locale, type MedicineView } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { useMe } from "@/lib/api/auth";
 import { useDoctors } from "@/lib/api/clinic";

@@ -3,10 +3,10 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaArrowLeft, FaFilePdf, FaPrint } from "react-icons/fa6";
-import { fromCelsius, medicineLabel, type PrescriptionPrintView } from "@dockter/shared";
+import { fromCelsius, medicineLabel, type PrescriptionPrintView } from "@arya-hms/shared";
 import { markPrinted, usePrescriptionPrint } from "@/lib/api/medical";
 import { useRuntimeMessage } from "@/lib/use-message";
-import { durationText } from "@/components/admin/medical/prescription-editor";
+import { durationText } from "@/components/admin/medical/prescription-lines";
 import { LoadingBlock } from "@/components/admin/ui/states";
 import { PrintErrorState } from "@/components/admin/clinic/print-name-gate";
 

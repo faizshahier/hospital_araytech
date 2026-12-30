@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import type { PatientProfile, PatientSummary } from "@dockter/shared";
+import type { PatientProfile, PatientSummary } from "@arya-hms/shared";
 import { useCreatePatient, useUpdatePatient } from "@/lib/api/clinic";
 import { Button } from "../ui/button";
 import { Dialog } from "../ui/dialog";

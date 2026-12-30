@@ -3,59 +3,19 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaPen, FaPlus, FaTrashCan } from "react-icons/fa6";
-import type { Locale, MedicalRecordView } from "@dockter/shared";
+import type { Locale, MedicalRecordView } from "@arya-hms/shared";
 import { useMe } from "@/lib/api/auth";
 import { useDeleteRecord, useSaveRecord } from "@/lib/api/medical";
 import { useRuntimeMessage } from "@/lib/use-message";
 import { dateTimeLabel, digitsFor } from "@/lib/format";
-import { Badge } from "../ui/badge";
 import { Button, IconButton } from "../ui/button";
 import { Card, CardHeader } from "../ui/card";
 import { Dialog } from "../ui/dialog";
 import { FieldError, Input, Label, Switch, Textarea } from "../ui/field";
 import { useToast } from "../ui/toast";
 import { useFieldErrors } from "../clinic/use-field-errors";
-
-/** Read-only view of a clinical record. */
-export function RecordView({ r }: { r: MedicalRecordView }) {
-  const t = useTranslations("medical");
-  return (
-    <div className="space-y-3 text-sm">
-      {r.summary ? <p className="whitespace-pre-wrap" dir="auto">{r.summary}</p> : null}
-      {r.diagnoses.length ? (
-        <div>
-          <h4 className="mb-1 text-xs font-semibold text-muted">{t("diagnoses")}</h4>
-          <ul className="space-y-1">
-            {r.diagnoses.map((d) => (
-              <li key={d.id} className="flex flex-wrap items-center gap-2">
-                <span dir="auto">{d.description}</span>
-                {d.icdCode ? (
-                  <span dir="ltr" className="font-mono text-xs text-muted">
-                    {d.icdCode}
-                  </span>
-                ) : null}
-                <Badge tone={d.isProvisional ? "warning" : "success"}>{d.isProvisional ? t("provisional") : t("confirmed")}</Badge>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      {r.treatments.length ? (
-        <div>
-          <h4 className="mb-1 text-xs font-semibold text-muted">{t("treatments")}</h4>
-          <ul className="space-y-1">
-            {r.treatments.map((x) => (
-              <li key={x.id} dir="auto">
-                <b>{x.kind}</b>
-                {x.notes ? <span className="text-muted"> — {x.notes}</span> : null}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-    </div>
-  );
-}
+import { RecordView } from "./record-view";
+import { RevisionsButton } from "./revisions-dialog";
 
 interface Draft {
   summary: string;
@@ -258,6 +218,7 @@ export function RecordsCard({
                   {dateTimeLabel(r.recordedAt, locale, digits)} · <span dir="ltr">{r.doctor.nameLatin}</span>
                 </p>
                 <div className="flex">
+                  <RevisionsButton patientId={patientId} entityId={r.id} />
                   {canEdit ? (
                     <IconButton label={t("editRecord")} onClick={() => setEditing(r)}>
                       <FaPen aria-hidden="true" />

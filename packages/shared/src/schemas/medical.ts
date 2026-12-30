@@ -100,6 +100,8 @@ export const prescriptionSchema = z.object({
   provisionalDiagnosis: optionalText(2000),
   instructions: optionalText(3000),
   followUpDate: blankToNull(isoDateSchema),
+  /** Required when a line matches a recorded allergy or a known serious interaction. */
+  safetyOverrideReason: optionalText(500),
   items: z.array(prescriptionItemSchema).max(30),
 });
 export const updatePrescriptionSchema = prescriptionSchema.omit({ visitId: true });
@@ -136,6 +138,8 @@ export const updateMedicalRecordSchema = medicalRecordSchema.omit({ patientId: t
 export type MedicalRecordInput = z.input<typeof medicalRecordSchema>;
 
 export const medicalNoteSchema = z.object({ body: z.string().trim().min(1, "validation.required").max(5000, "validation.too_long") });
+
+export const medicalRevisionQuerySchema = z.object({ entityId: z.uuid().optional() });
 
 export const updateVisitSchema = z.object({ referringDoctorName: optionalText(120) });
 
@@ -190,6 +194,8 @@ export interface PrescriptionView {
   provisionalDiagnosis: string | null;
   instructions: string | null;
   followUpDate: string | null;
+  /** Why it was prescribed despite an allergy or interaction warning. */
+  safetyOverrideReason: string | null;
   issuedAt: string;
   items: PrescriptionItemView[];
 }
@@ -211,6 +217,21 @@ export interface MedicalNoteView {
   author: string | null;
 }
 
+/** The replaced version of a clinical entry, exactly as it was shown before the change. */
+export type MedicalRevisionSnapshot =
+  | { entityType: "medical_record"; snapshot: MedicalRecordView }
+  | { entityType: "prescription"; snapshot: PrescriptionView }
+  | { entityType: "visit_vitals"; snapshot: VitalsView }
+  | { entityType: "patient_allergy"; snapshot: { allergen: string; reaction: string | null; severity: string | null } };
+export type MedicalRevisionEntity = MedicalRevisionSnapshot["entityType"];
+export type MedicalRevisionView = {
+  id: string;
+  entityId: string;
+  action: "update" | "delete";
+  changedAt: string;
+  changedBy: string | null;
+} & MedicalRevisionSnapshot;
+
 export interface VisitSummaryView {
   id: string;
   visitNo: string;
@@ -223,12 +244,21 @@ export interface VisitSummaryView {
   hasPrescription: boolean;
 }
 
+export interface CurrentMedicineView {
+  prescriptionId: string;
+  dosageForm: DosageForm;
+  name: string;
+  genericName: string | null;
+}
+
 export interface VisitDetailView extends VisitSummaryView {
   temperatureUnit: TemperatureUnit;
   vitals: VitalsView | null;
   records: MedicalRecordView[];
   prescriptions: PrescriptionView[];
   allergies: { allergen: string; severity: string | null }[];
+  /** What the patient should still be taking from earlier prescriptions, for the interaction check. */
+  currentMedicines: CurrentMedicineView[];
   /** False for a doctor limited to own patients when another doctor is the consultant: the visit is read-only. */
   canWrite: boolean;
 }

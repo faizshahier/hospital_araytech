@@ -27,7 +27,7 @@ export async function GET() {
             <path d="M5.6 22l20.8-12" />
           </g>
         </svg>
-        <div style={{ marginTop: 40, fontSize: 72, fontWeight: 700, lineHeight: 1.1 }}>Dockter Clinic</div>
+        <div style={{ marginTop: 40, fontSize: 72, fontWeight: 700, lineHeight: 1.1 }}>Clinic & Hospital</div>
         <div style={{ marginTop: 20, fontSize: 36, color: "#4b2fe0" }}>Consultant Neurosurgeon · Brain &amp; Spine Surgeon</div>
         <div style={{ marginTop: 12, fontSize: 30, color: "#5d6080" }}>Rifah Medical Complex · Kabul, Afghanistan</div>
       </div>

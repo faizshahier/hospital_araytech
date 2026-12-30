@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
-import { PERMISSIONS, canRunReport, exportRequestSchema, type ExportView, type Locale, type ReportType } from "@dockter/shared";
-import type { Prisma } from "@dockter/db";
+import { PERMISSIONS, canRunReport, exportRequestSchema, type ExportView, type Locale, type ReportType } from "@arya-hms/shared";
+import type { Prisma } from "@arya-hms/db";
 import { z } from "zod";
 import { AppError } from "../common/app-error";
 import { ActivityService } from "../audit/activity.service";

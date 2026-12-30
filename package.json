@@ -1,23 +1,23 @@
 {
-  "name": "dockter",
+  "name": "arya-hms",
   "private": true,
   "packageManager": "pnpm@10.34.9",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "dev": "turbo run dev --filter=@dockter/api --filter=@dockter/web",
+    "dev": "turbo run dev --filter=@arya-hms/api --filter=@arya-hms/web",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "test:e2e": "pnpm --filter @dockter/api test:e2e",
-    "db:generate": "pnpm --filter @dockter/db generate",
-    "db:migrate": "pnpm --filter @dockter/db migrate:dev",
-    "db:deploy": "pnpm --filter @dockter/db migrate:deploy",
-    "db:seed": "pnpm --filter @dockter/db seed",
-    "db:reset": "pnpm --filter @dockter/db reset",
-    "api:client": "pnpm --filter @dockter/web api:client",
+    "test:e2e": "pnpm --filter @arya-hms/api test:e2e",
+    "db:generate": "pnpm --filter @arya-hms/db generate",
+    "db:migrate": "pnpm --filter @arya-hms/db migrate:dev",
+    "db:deploy": "pnpm --filter @arya-hms/db migrate:deploy",
+    "db:seed": "pnpm --filter @arya-hms/db seed",
+    "db:reset": "pnpm --filter @arya-hms/db reset",
+    "api:client": "pnpm --filter @arya-hms/web api:client",
     "format": "prettier --write .",
     "a11y": "node scripts/a11y-audit.mjs",
     "photos:load": "node scripts/load-site-photos.mjs"

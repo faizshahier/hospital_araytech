@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { LOCALES, type CmsDocument, type CmsRevisionSummary } from "@dockter/shared";
-import type { Prisma } from "@dockter/db";
+import { LOCALES, type CmsDocument, type CmsRevisionSummary } from "@arya-hms/shared";
+import type { Prisma } from "@arya-hms/db";
 import { AppError } from "../common/app-error";
 import { ActivityService } from "../audit/activity.service";
 import type { AuthUser } from "../auth/auth.types";

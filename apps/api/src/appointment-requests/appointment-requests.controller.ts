@@ -2,8 +2,8 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
-import { APPOINTMENT_REQUEST_STATUS, PERMISSIONS, confirmRequestSchema, paginationQuerySchema, rejectRequestSchema } from "@dockter/shared";
-import type { Prisma } from "@dockter/db";
+import { APPOINTMENT_REQUEST_STATUS, PERMISSIONS, confirmRequestSchema, paginationQuerySchema, rejectRequestSchema } from "@arya-hms/shared";
+import type { Prisma } from "@arya-hms/db";
 import { AppError } from "../common/app-error";
 import { CurrentUser, RequireAnyPermission, RequirePermissions } from "../common/decorators";
 import { Page, skipTake } from "../common/page";

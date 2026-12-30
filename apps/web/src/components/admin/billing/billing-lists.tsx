@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaBan, FaHandHoldingDollar, FaMoneyBillTransfer, FaPrint, FaRotateLeft } from "react-icons/fa6";
-import { PERMISSIONS, addMoney, moneyToMinor, type InvoiceView, type Locale, type PaymentView } from "@dockter/shared";
+import { PERMISSIONS, addMoney, moneyToMinor, type InvoiceView, type Locale, type PaymentView } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { useMe } from "@/lib/api/auth";
 import { dateTimeLabel, digitsFor } from "@/lib/format";

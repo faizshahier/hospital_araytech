@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
-import type { Locale } from "@dockter/shared";
+import type { Locale } from "@arya-hms/shared";
 import { useMe } from "@/lib/api/auth";
 import { useSlots } from "@/lib/api/clinic";
 import { digitsFor, timeLabel } from "@/lib/format";

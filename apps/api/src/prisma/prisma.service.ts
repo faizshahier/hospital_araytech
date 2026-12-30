@@ -1,6 +1,6 @@
 import { Injectable, type OnModuleDestroy } from "@nestjs/common";
 import { ClsService } from "nestjs-cls";
-import { createPrismaClient, scopedClient, withSoftDelete, type PrismaClient } from "@dockter/db";
+import { createPrismaClient, scopedClient, withSoftDelete, type PrismaClient } from "@arya-hms/db";
 import { env } from "../config/env";
 import type { AppClsStore } from "../context/cls";
 

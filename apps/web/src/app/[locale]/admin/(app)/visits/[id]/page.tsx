@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { use, useState } from "react";
 import { FaTriangleExclamation } from "react-icons/fa6";
-import { PERMISSIONS, formatDigits, type Locale } from "@dockter/shared";
+import { PERMISSIONS, formatDigits, type Locale } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { useMe } from "@/lib/api/auth";
 import { useUpdateVisit, useVisit } from "@/lib/api/medical";
@@ -136,7 +136,7 @@ export default function VisitPage({ params }: { params: Promise<{ id: string }> 
       ) : null}
 
       <VitalsCard key={`vitals-${v.vitals?.recordedAt ?? "none"}`} visitId={v.id} vitals={v.vitals} unit={v.temperatureUnit} canEdit={canEdit} />
-      <PrescriptionsCard visitId={v.id} prescriptions={v.prescriptions} canCreate={canCreate} canEdit={canEdit} />
+      <PrescriptionsCard visitId={v.id} patientId={p.id} allergens={v.allergies.map((a) => a.allergen)} currentMedicines={v.currentMedicines} prescriptions={v.prescriptions} canCreate={canCreate} canEdit={canEdit} />
       <RecordsCard patientId={p.id} visitId={v.id} records={v.records} canCreate={canCreate} canEdit={canEdit} canDelete={canDelete} />
     </div>
   );

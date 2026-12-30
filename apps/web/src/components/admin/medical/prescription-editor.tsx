@@ -2,19 +2,21 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { FaArrowDown, FaArrowUp, FaPen, FaPlus, FaPrint, FaTrashCan } from "react-icons/fa6";
+import { FaArrowDown, FaArrowUp, FaPen, FaPlus, FaPrint, FaTrashCan, FaTriangleExclamation } from "react-icons/fa6";
 import {
   DURATION_UNIT,
   FREQUENCY,
   ROUTE,
-  medicineLabel,
+  findInteractions,
+  matchingAllergens,
+  type CurrentMedicineView,
   type DurationUnit,
   type Frequency,
   type Locale,
   type MedicineView,
   type PrescriptionView,
   type Route,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { useMe } from "@/lib/api/auth";
 import { useSavePrescription } from "@/lib/api/medical";
@@ -26,6 +28,8 @@ import { FieldError, Input, Label, Select, Textarea } from "../ui/field";
 import { useToast } from "../ui/toast";
 import { useFieldErrors } from "../clinic/use-field-errors";
 import { MedicinePicker } from "./medicine-picker";
+import { PrescriptionLines } from "./prescription-lines";
+import { RevisionsButton } from "./revisions-dialog";
 
 interface Line {
   key: number;
@@ -41,47 +45,8 @@ interface Line {
 let lineKey = 0;
 const emptyLine = (): Line => ({ key: ++lineKey, medicine: null, frequency: "", route: "ORAL", durationValue: "", durationUnit: "days", quantity: "", remarks: "" });
 
-/** "5 days" — printed English duration. */
-export const durationText = (value: number | null, unit: string | null) => (value && unit ? `${value} ${value === 1 ? unit.replace(/s$/, "") : unit}` : "");
-
-/** Read-only table of prescription lines. */
-export function PrescriptionLines({ p }: { p: PrescriptionView }) {
-  const t = useTranslations("medical");
-  if (!p.items.length) return <p className="text-sm text-muted">{t("noItems")}</p>;
-  return (
-    <div className="overflow-x-auto">
-      <table dir="ltr" className="w-full min-w-[34rem] text-start text-sm">
-        <thead className="text-xs text-muted">
-          <tr>
-            <th className="py-1.5 pe-3 text-start font-medium">Rx</th>
-            <th className="py-1.5 pe-3 text-start font-medium">{t("frequency")}</th>
-            <th className="py-1.5 pe-3 text-start font-medium">{t("duration")}</th>
-            <th className="py-1.5 pe-3 text-start font-medium">{t("qty")}</th>
-            <th className="py-1.5 pe-3 text-start font-medium">{t("route")}</th>
-            <th className="py-1.5 text-start font-medium">{t("remarks")}</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {p.items.map((i) => (
-            <tr key={i.id}>
-              <td className="py-1.5 pe-3 font-medium">{medicineLabel(i.medicine)}</td>
-              <td className="py-1.5 pe-3">{i.frequency}</td>
-              <td className="py-1.5 pe-3">{durationText(i.durationValue, i.durationUnit)}</td>
-              <td className="py-1.5 pe-3">{i.quantity ?? ""}</td>
-              <td className="py-1.5 pe-3">{i.route}</td>
-              <td className="py-1.5" dir="auto">
-                {i.remarks ?? ""}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 /** Write or edit a prescription for a visit. Every line needs a catalog medicine, a frequency and a route. */
-export function PrescriptionForm({ visitId, prescription, onDone }: { visitId: string; prescription?: PrescriptionView; onDone: (p: PrescriptionView) => void }) {
+export function PrescriptionForm({ visitId, allergens, currentMedicines, prescription, onDone }: { visitId: string; allergens: string[]; currentMedicines: CurrentMedicineView[]; prescription?: PrescriptionView; onDone: (p: PrescriptionView) => void }) {
   const t = useTranslations("medical");
   const toast = useToast();
   const save = useSavePrescription();
@@ -90,6 +55,7 @@ export function PrescriptionForm({ visitId, prescription, onDone }: { visitId: s
   const [diagnosis, setDiagnosis] = useState(prescription?.provisionalDiagnosis ?? "");
   const [instructions, setInstructions] = useState(prescription?.instructions ?? "");
   const [followUp, setFollowUp] = useState(prescription?.followUpDate ?? "");
+  const [safetyReason, setSafetyReason] = useState(prescription?.safetyOverrideReason ?? "");
   const [lines, setLines] = useState<Line[]>(
     prescription?.items.length
       ? prescription.items.map((i) => ({
@@ -105,6 +71,13 @@ export function PrescriptionForm({ visitId, prescription, onDone }: { visitId: s
       : [emptyLine()],
   );
   const setLine = (k: number, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === k ? { ...l, ...patch } : l)));
+  /** The patient's allergies this medicine matches; the server checks the same rule again. */
+  const conflicts = (l: Line) => (l.medicine ? matchingAllergens(l.medicine, allergens) : []);
+  const others = currentMedicines.filter((m) => m.prescriptionId !== prescription?.id);
+  const interactions = (l: Line) =>
+    l.medicine ? findInteractions(l.medicine, [...lines.flatMap((x) => (x.key !== l.key && x.medicine ? [x.medicine] : [])), ...others]) : [];
+  // The server may know an allergy or prescription that was added after this page was loaded.
+  const needsReason = lines.some((l) => conflicts(l).length || interactions(l).length) || !!fe.errors.safetyOverrideReason;
   const move = (i: number, d: -1 | 1) =>
     setLines((ls) => {
       const next = [...ls];
@@ -126,6 +99,7 @@ export function PrescriptionForm({ visitId, prescription, onDone }: { visitId: s
           provisionalDiagnosis: diagnosis,
           instructions,
           followUpDate: followUp || null,
+          safetyOverrideReason: needsReason ? safetyReason : null,
           items: used.map((l) => ({
             medicineId: l.medicine?.id ?? "",
             frequency: l.frequency as Frequency,
@@ -204,7 +178,18 @@ export function PrescriptionForm({ visitId, prescription, onDone }: { visitId: s
                     </Label>
                     <MedicinePicker id={`${id}-med`} value={l.medicine} onChange={(m) => setLine(l.key, { medicine: m })} invalid={!!lineError(l, "medicineId")} />
                     <FieldError>{lineError(l, "medicineId")}</FieldError>
+                    {conflicts(l).length ? (
+                      <p role="alert" className="mt-1.5 flex items-center gap-2 rounded-xl bg-danger-surface px-3 py-2 text-sm font-medium text-danger">
+                        <FaTriangleExclamation aria-hidden="true" className="shrink-0" /> {t("allergyConflict", { list: conflicts(l).join("، ") })}
+                      </p>
+                    ) : null}
+                    {interactions(l).map((x) => (
+                      <p key={x.with} role="alert" className="mt-1.5 flex items-center gap-2 rounded-xl bg-danger-surface px-3 py-2 text-sm font-medium text-danger">
+                        <FaTriangleExclamation aria-hidden="true" className="shrink-0" /> {t("interactionConflict", { medicine: x.with, risk: t(`interactionRisks.${x.risk}`) })}
+                      </p>
+                    ))}
                   </div>
+                  {l.medicine && !l.medicine.genericName ? <p className="col-span-full text-xs text-muted">{t("noGenericName")}</p> : null}
                   <div>
                     <Label htmlFor={`${id}-freq`} required>
                       {t("frequency")}
@@ -316,6 +301,25 @@ export function PrescriptionForm({ visitId, prescription, onDone }: { visitId: s
         </div>
       </div>
 
+      {needsReason ? (
+        <div className="rounded-2xl border border-danger p-4">
+          <Label htmlFor="rx-allergy" required>
+            {t("safetyReason")}
+          </Label>
+          <Textarea
+            id="rx-allergy"
+            dir="auto"
+            rows={2}
+            maxLength={500}
+            value={safetyReason}
+            aria-invalid={!!fe.errors.safetyOverrideReason || undefined}
+            onChange={(e) => setSafetyReason(e.target.value)}
+          />
+          <FieldError>{fe.errors.safetyOverrideReason}</FieldError>
+        </div>
+      ) : null}
+      <p className="text-xs text-muted">{t("safetyCheckLimits")}</p>
+
       {fe.formError ? (
         <p role="alert" className="rounded-xl bg-danger-surface px-4 py-3 text-sm text-danger">
           {fe.formError}
@@ -331,7 +335,7 @@ export function PrescriptionForm({ visitId, prescription, onDone }: { visitId: s
 }
 
 /** Prescriptions of one visit: read view with print, or the form when writing/editing. */
-export function PrescriptionsCard({ visitId, prescriptions, canCreate, canEdit }: { visitId: string; prescriptions: PrescriptionView[]; canCreate: boolean; canEdit: boolean }) {
+export function PrescriptionsCard({ visitId, patientId, allergens, currentMedicines, prescriptions, canCreate, canEdit }: { visitId: string; patientId: string; allergens: string[]; currentMedicines: CurrentMedicineView[]; prescriptions: PrescriptionView[]; canCreate: boolean; canEdit: boolean }) {
   const t = useTranslations("medical");
   const locale = useLocale() as Locale;
   const digits = digitsFor(useMe().data, locale);
@@ -353,7 +357,7 @@ export function PrescriptionsCard({ visitId, prescriptions, canCreate, canEdit }
       <div className="space-y-4">
         {prescriptions.map((p) =>
           editing === p.id ? (
-            <PrescriptionForm key={p.id} visitId={visitId} prescription={p} onDone={() => setEditing(null)} />
+            <PrescriptionForm key={p.id} visitId={visitId} allergens={allergens} currentMedicines={currentMedicines} prescription={p} onDone={() => setEditing(null)} />
           ) : (
             <article key={p.id} className="glass-subtle rounded-2xl p-4">
               <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
@@ -361,6 +365,7 @@ export function PrescriptionsCard({ visitId, prescriptions, canCreate, canEdit }
                   {dateTimeLabel(p.issuedAt, locale, digits)} · <span dir="ltr">{p.doctor.nameLatin}</span>
                 </p>
                 <div className="flex flex-wrap gap-2">
+                  <RevisionsButton patientId={patientId} entityId={p.id} />
                   {canEdit ? (
                     <Button size="sm" variant="ghost" icon={<FaPen aria-hidden="true" />} onClick={() => setEditing(p.id)}>
                       {t("edit")}
@@ -390,6 +395,11 @@ export function PrescriptionsCard({ visitId, prescriptions, canCreate, canEdit }
                 </div>
               </dl>
               <PrescriptionLines p={p} />
+              {p.safetyOverrideReason ? (
+                <p className="mt-3 whitespace-pre-wrap rounded-xl bg-danger-surface px-3 py-2 text-sm text-danger">
+                  <b>{t("safetyReason")}:</b> <span dir="auto">{p.safetyOverrideReason}</span>
+                </p>
+              ) : null}
               {p.instructions || p.followUpDate ? (
                 <dl className="mt-3 grid gap-3 text-sm md:grid-cols-2">
                   {p.instructions ? (
@@ -411,7 +421,7 @@ export function PrescriptionsCard({ visitId, prescriptions, canCreate, canEdit }
             </article>
           ),
         )}
-        {editing === "new" ? <PrescriptionForm visitId={visitId} onDone={() => setEditing(null)} /> : null}
+        {editing === "new" ? <PrescriptionForm visitId={visitId} allergens={allergens} currentMedicines={currentMedicines} onDone={() => setEditing(null)} /> : null}
         {!prescriptions.length && editing !== "new" ? <p className="text-sm text-muted">{t("noPrescriptions")}</p> : null}
       </div>
     </Card>

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Put } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { createZodDto } from "nestjs-zod";
-import { PERMISSIONS, clinicSettingsSchema } from "@dockter/shared";
+import { PERMISSIONS, clinicSettingsSchema } from "@arya-hms/shared";
 import { CurrentUser, RequirePermissions } from "../common/decorators";
 import type { AuthUser } from "../auth/auth.types";
 import { SettingsService } from "./settings.service";

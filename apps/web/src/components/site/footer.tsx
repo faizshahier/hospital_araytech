@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { FaAsterisk, FaFacebookF, FaInstagram, FaPhone, FaWhatsapp, FaYoutube } from "react-icons/fa6";
-import type { PublicSite } from "@dockter/shared";
+import type { PublicSite } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { phoneDigits, type Content } from "@/lib/site";
 import { SITE_LINKS } from "./site-links";

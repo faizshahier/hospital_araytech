@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { createZodDto } from "nestjs-zod";
-import { PERMISSIONS, serviceListQuerySchema, serviceSchema } from "@dockter/shared";
+import { PERMISSIONS, serviceListQuerySchema, serviceSchema } from "@arya-hms/shared";
 import { CurrentUser, RequireAnyPermission, RequirePermissions } from "../common/decorators";
 import type { AuthUser } from "../auth/auth.types";
 import { CatalogService } from "./catalog.service";

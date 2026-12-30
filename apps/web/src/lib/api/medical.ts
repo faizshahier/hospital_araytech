@@ -6,6 +6,7 @@ import type {
   MedicalNoteView,
   MedicalRecordInput,
   MedicalRecordView,
+  MedicalRevisionView,
   MedicineInput,
   MedicineView,
   PrescriptionInput,
@@ -15,7 +16,7 @@ import type {
   VisitSummaryView,
   VitalsInput,
   VitalsView,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { call } from "./clinic";
 
 export const medicalKeys = {
@@ -96,6 +97,16 @@ export function useAddNote(patientId: string) {
   return useMutation({
     mutationFn: (body: string) => call<MedicalNoteView>("POST", `/api/v1/patients/${patientId}/medical-notes`, { body: { body } }),
     onSuccess: invalidate,
+  });
+}
+
+/** Earlier versions, fetched only when opened (each view is audited). Never cached: an edit may just have added one. */
+export function useMedicalRevisions(patientId: string, entityId: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ["patients", patientId, "medical", "revisions", entityId ?? "all"],
+    queryFn: () => call<MedicalRevisionView[]>("GET", `/api/v1/patients/${patientId}/medical-revisions`, { query: { entityId } }),
+    enabled,
+    staleTime: 0,
   });
 }
 

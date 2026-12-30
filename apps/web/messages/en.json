@@ -1,10 +1,10 @@
 {
   "meta": {
-    "siteTitle": "Dockter Clinic | Brain & Spine Surgery in Kabul",
-    "adminTitle": "Clinic system | Dockter Clinic"
+    "siteTitle": "Clinic & Hospital | Kabul",
+    "adminTitle": "Hospital Management System"
   },
   "common": {
-    "appName": "Dockter Clinic",
+    "appName": "Clinic & Hospital",
     "loading": "Loading…",
     "retry": "Try again",
     "comingSoon": "Soon",
@@ -200,7 +200,10 @@
     "specialty_in_use": "Doctors still have this specialty. Remove it from them first.",
     "specialty_not_found": "This specialty no longer exists.",
     "user_not_found": "This user account no longer exists.",
-    "name_required": "Write the name in Dari/Pashto or in Latin letters."
+    "name_required": "Write the name in Dari/Pashto or in Latin letters.",
+    "allergy_conflict": "This medicine matches a recorded allergy.",
+    "safety_reason_required": "Write why this is prescribed despite the warning.",
+    "interaction_conflict": "This medicine has a serious interaction with another medicine the patient takes."
   },
   "notFound": {
     "tag": "Error 404",
@@ -1004,7 +1007,37 @@
     "printHelp": "Check the prescription, then print or save as PDF.",
     "printedTimes": "{count, plural, one {Printed once} other {Printed # times}}",
     "downloadPdf": "Download PDF",
-    "readOnlyVisit": "This visit is with {doctor}. You can read it, but only {doctor} can change it."
+    "readOnlyVisit": "This visit is with {doctor}. You can read it, but only {doctor} can change it.",
+    "allergyConflict": "Allergy warning: the patient is allergic to {list}",
+    "changeHistory": "Change history",
+    "changeHistoryHelp": "What was written before each edit or removal, newest first.",
+    "noChanges": "Nothing has been changed.",
+    "close": "Close",
+    "revisionActions": {
+      "update": "Before edit",
+      "delete": "Removed"
+    },
+    "revisionTypes": {
+      "medical_record": "Clinical record",
+      "prescription": "Prescription",
+      "visit_vitals": "Vital signs",
+      "patient_allergy": "Allergy"
+    },
+    "safetyReason": "Reason for prescribing despite the warning",
+    "safetyCheckLimits": "The check knows common drug families and a short list of serious interactions only. No warning does not mean the medicines are safe together; the doctor decides.",
+    "noGenericName": "This medicine has no generic name in the catalog, so allergy and interaction checks may miss it.",
+    "interactionConflict": "Interaction with {medicine}: {risk}",
+    "interactionRisks": {
+      "bleeding": "risk of bleeding",
+      "low_pressure": "dangerous drop in blood pressure",
+      "toxicity": "risk of toxic drug levels",
+      "muscle": "risk of severe muscle damage",
+      "potassium": "risk of high potassium",
+      "serotonin": "risk of serotonin syndrome",
+      "breathing": "risk of slowed breathing",
+      "heart": "risk of slow heartbeat or heart block",
+      "less_effect": "one medicine may stop working properly"
+    }
   },
   "billing": {
     "title": "Billing",

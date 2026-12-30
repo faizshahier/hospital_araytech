@@ -44,10 +44,10 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: 3.1178.0
         version: 3.1178.0
-      '@dockter/db':
+      '@arya-hms/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@dockter/shared':
+      '@arya-hms/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@nest-lab/throttler-storage-redis':
@@ -150,7 +150,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@dockter/shared':
+      '@arya-hms/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@hookform/resolvers':
@@ -214,7 +214,7 @@ importers:
 
   packages/db:
     dependencies:
-      '@dockter/shared':
+      '@arya-hms/shared':
         specifier: workspace:*
         version: link:../shared
       '@prisma/adapter-pg':

@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { FaUserDoctor } from "react-icons/fa6";
-import type { DoctorAvailability, Locale } from "@dockter/shared";
+import type { DoctorAvailability, Locale } from "@arya-hms/shared";
 import { useMe } from "@/lib/api/auth";
 import { digitsFor, minuteLabel } from "@/lib/format";
 import { Badge } from "../ui/badge";

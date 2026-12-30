@@ -11,8 +11,8 @@ import {
   type SiteSettingKey,
   type UpdateSectionInput,
   type UpdateSeoInput,
-} from "@dockter/shared";
-import { softDelete, type Prisma } from "@dockter/db";
+} from "@arya-hms/shared";
+import { softDelete, type Prisma } from "@arya-hms/db";
 import { AppError } from "../common/app-error";
 import type { AuthUser } from "../auth/auth.types";
 import { PrismaService } from "../prisma/prisma.service";

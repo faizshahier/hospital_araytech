@@ -15,7 +15,7 @@ import type {
   UpdateMediaInput,
   UpdateSectionInput,
   UpdateSeoInput,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { ApiError, api, refreshSession, unwrap } from "./client";
 
 export const cmsKeys = {

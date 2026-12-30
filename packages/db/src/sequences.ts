@@ -3,7 +3,7 @@
  * receipt numbers per Solar Hijri year (R140500001). The increment is a single atomic UPSERT, so two
  * receptionists saving at the same moment can never get the same number.
  */
-import type { SequenceKind } from "@dockter/shared";
+import type { SequenceKind } from "@arya-hms/shared";
 import type { PrismaClient } from "./generated/prisma/client";
 
 type RawCapable = Pick<PrismaClient, "$queryRaw">;

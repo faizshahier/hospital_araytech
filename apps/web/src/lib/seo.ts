@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LOCALES, LOCALE_INFO, type Locale, type PublicMedia, type PublicSite } from "@dockter/shared";
+import { LOCALES, LOCALE_INFO, type Locale, type PublicMedia, type PublicSite } from "@arya-hms/shared";
 import { siteUrl, type Content } from "./site";
 
 const OG_LOCALE: Record<Locale, string> = { fa: "fa_AF", ps: "ps_AF", en: "en_US" };

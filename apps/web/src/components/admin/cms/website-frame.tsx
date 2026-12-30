@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaArrowUpRightFromSquare, FaCloudArrowUp, FaLock } from "react-icons/fa6";
-import { PERMISSIONS } from "@dockter/shared";
+import { PERMISSIONS } from "@arya-hms/shared";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useMe } from "@/lib/api/auth";
 import { useCmsOverview, usePublish } from "@/lib/api/cms";

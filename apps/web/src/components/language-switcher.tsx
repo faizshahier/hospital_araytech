@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { LOCALES, LOCALE_INFO } from "@dockter/shared";
+import { LOCALES, LOCALE_INFO } from "@arya-hms/shared";
 import { Link, usePathname } from "@/i18n/navigation";
 
 /** Switches language by changing the URL (/fa → /ps → /en), keeping the current page. */

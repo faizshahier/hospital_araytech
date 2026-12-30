@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { HttpStatus, Injectable, Logger } from "@nestjs/common";
 import sharp from "sharp";
-import type { CmsMedia, CropInput, LocalizedText, UpdateMediaInput } from "@dockter/shared";
-import type { Prisma } from "@dockter/db";
+import type { CmsMedia, CropInput, LocalizedText, UpdateMediaInput } from "@arya-hms/shared";
+import type { Prisma } from "@arya-hms/db";
 import { AppError } from "../common/app-error";
 import { ActivityService } from "../audit/activity.service";
 import type { AuthUser } from "../auth/auth.types";

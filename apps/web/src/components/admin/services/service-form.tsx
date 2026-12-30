@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import type { DoctorSummary, Locale, PricedServiceInput, ServiceView } from "@dockter/shared";
+import type { DoctorSummary, Locale, PricedServiceInput, ServiceView } from "@arya-hms/shared";
 import { useSaveService, useServiceCategories } from "@/lib/api/doctors";
 import { doctorName } from "@/lib/format";
 import { MoneyInput } from "../billing/money";

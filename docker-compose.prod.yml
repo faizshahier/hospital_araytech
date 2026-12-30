@@ -6,7 +6,7 @@
 #   docker compose -f docker-compose.prod.yml --env-file .env.production run --rm migrate          # deploy step
 #   docker compose -f docker-compose.prod.yml --env-file .env.production run --rm migrate pnpm seed  # first install only (SEED_MODE=production)
 #   docker compose -f docker-compose.prod.yml --env-file .env.production up -d
-name: dockter-prod
+name: arya-hms-prod
 
 x-api-env: &api-env
   NODE_ENV: production
@@ -51,7 +51,7 @@ services:
         API_URL: http://api:4000
         SITE_URL: https://${DOMAIN}
         PUBLIC_MEDIA_BASE_URL: https://${DOMAIN}/api/v1/public/media
-    image: ${IMAGE_PREFIX:-dockter}-web:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-arya-hms}-web:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       API_URL: http://api:4000
@@ -62,7 +62,7 @@ services:
 
   api:
     build: { context: ., dockerfile: apps/api/Dockerfile, target: runtime }
-    image: ${IMAGE_PREFIX:-dockter}-api:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-arya-hms}-api:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment: *api-env
     depends_on:
@@ -71,7 +71,7 @@ services:
 
   migrate:
     build: { context: ., dockerfile: apps/api/Dockerfile, target: migrate }
-    image: ${IMAGE_PREFIX:-dockter}-migrate:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-arya-hms}-migrate:${IMAGE_TAG:-latest}
     profiles: ["tools"]
     environment:
       <<: *api-env
@@ -121,7 +121,7 @@ services:
 
   backup:
     build: { context: ./docker/backup }
-    image: ${IMAGE_PREFIX:-dockter}-backup:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-arya-hms}-backup:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}

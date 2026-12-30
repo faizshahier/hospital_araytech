@@ -1,4 +1,4 @@
-import type { PageMeta, PaginationQuery } from "@dockter/shared";
+import type { PageMeta, PaginationQuery } from "@arya-hms/shared";
 
 /** Return this from a handler to send `meta` alongside a list: { success, data: items, meta }. */
 export class Page<T> {

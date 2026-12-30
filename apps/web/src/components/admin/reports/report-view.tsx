@@ -1,6 +1,6 @@
 "use client";
 
-import { formatDigits, formatMoney, reportLabels, type Cell, type CellKind, type DigitStyle, type ReportDocument } from "@dockter/shared";
+import { formatDigits, formatMoney, reportLabels, type Cell, type CellKind, type DigitStyle, type ReportDocument } from "@arya-hms/shared";
 import { Chart } from "../charts/chart";
 
 export function formatCell(v: Cell, kind: CellKind, doc: Pick<ReportDocument, "locale">, digits: DigitStyle): string {

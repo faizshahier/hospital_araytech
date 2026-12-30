@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import { FaPlus, FaXmark } from "react-icons/fa6";
-import { DOSAGE_FORM, PERMISSIONS, medicineLabel, type DosageForm, type MedicineView } from "@dockter/shared";
+import { DOSAGE_FORM, PERMISSIONS, medicineLabel, type DosageForm, type MedicineView } from "@arya-hms/shared";
 import { useMe } from "@/lib/api/auth";
 import { useMedicines } from "@/lib/api/medical";
 import { IconButton } from "../ui/button";

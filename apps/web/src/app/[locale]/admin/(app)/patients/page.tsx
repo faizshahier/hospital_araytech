@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { FaMagnifyingGlass, FaUserPlus } from "react-icons/fa6";
-import { PERMISSIONS, SEX, formatDigits, type Locale } from "@dockter/shared";
+import { PERMISSIONS, SEX, formatDigits, type Locale } from "@arya-hms/shared";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useMe } from "@/lib/api/auth";
 import { usePatients } from "@/lib/api/clinic";

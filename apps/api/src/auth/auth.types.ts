@@ -1,4 +1,4 @@
-import type { CurrentUser, DigitStyle, Locale, Theme } from "@dockter/shared";
+import type { CurrentUser, DigitStyle, Locale, Theme } from "@arya-hms/shared";
 
 /** The signed-in user attached to each request by JwtAuthGuard. Permissions are loaded fresh per request. */
 export interface AuthUser {

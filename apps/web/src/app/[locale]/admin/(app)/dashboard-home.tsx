@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { formatDate, type DigitStyle, type Locale } from "@dockter/shared";
+import { formatDate, type DigitStyle, type Locale } from "@arya-hms/shared";
 import { useMe, useUpdatePreferences } from "@/lib/api/auth";
 import { DashboardPanels } from "@/components/admin/dashboard/dashboard-panels";
 import { RiseTitle } from "@/components/admin/ui/rise-title";

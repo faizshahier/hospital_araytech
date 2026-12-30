@@ -9,8 +9,8 @@ import {
 import { ThrottlerException } from "@nestjs/throttler";
 import type { Request, Response } from "express";
 import { ZodValidationException } from "nestjs-zod";
-import { ERROR_CODES, type ApiFailure, type ErrorCode } from "@dockter/shared";
-import { ClinicScopeError, Prisma } from "@dockter/db";
+import { ERROR_CODES, type ApiFailure, type ErrorCode } from "@arya-hms/shared";
+import { ClinicScopeError, Prisma } from "@arya-hms/db";
 import { AppError } from "./app-error";
 import { reportServerError } from "./error-reporter";
 

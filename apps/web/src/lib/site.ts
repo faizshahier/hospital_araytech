@@ -2,9 +2,9 @@ import "server-only";
 import { cookies, draftMode } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
-import type { Locale, PublicDoctor, PublicPage, PublicSection, PublicSite } from "@dockter/shared";
+import type { Locale, PublicDoctor, PublicPage, PublicSection, PublicSite } from "@arya-hms/shared";
 
-const API_URL = process.env.API_URL ?? "http://localhost:4000";
+const API_URL = process.env.API_URL ?? "http://localhost:4200";
 
 /** Cache tag for all website content; the CMS publish step calls /api/revalidate with it. */
 export const SITE_TAG = "site";
@@ -76,7 +76,7 @@ export function getSection(page: PublicPage | undefined, key: string): PublicSec
 export type Content = Record<string, any>;
 
 export function siteUrl(): string {
-  return (process.env.SITE_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  return (process.env.SITE_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3200").replace(/\/$/, "");
 }
 
 /** Digits of a phone number for wa.me / tel: links ("+93 78…" -> "9378…"). */

@@ -1,7 +1,8 @@
-# Dockter — Website, CMS and Clinic Management System
+# Arya Tech HMS — Clinic & Hospital Management System
 
-Monorepo for the clinic's public website (Next.js), the content management panel and the
-clinic management system (NestJS API + PostgreSQL). Built in phases; see [Phase status](#phase-status).
+Integrated Clinic & Hospital Management System for Arya Tech, built on the Dockter clinic platform. The
+requirements are in [docs/SRS.md](docs/SRS.md) and the phase plan in [docs/PROMPT-clinic-to-hospital.md](docs/PROMPT-clinic-to-hospital.md).
+The original clinic system remains in its own repository; this copy is converted phase by phase.
 
 ## Folder map
 
@@ -24,24 +25,24 @@ clinic management system (NestJS API + PostgreSQL). Built in phases; see [Phase 
 
 ```bash
 cp .env.example .env          # development values; change secrets for any shared environment
-docker compose up -d          # postgres :5440, redis :6380, S3 storage :9010
+docker compose up -d          # postgres :5450, redis :6390, S3 storage :9020
 pnpm install
 pnpm db:deploy                # apply migrations
 pnpm db:seed                  # demo clinic, users, fake patients, website content from legacy/
 pnpm build                    # build shared packages and apps once
 ```
 
-Host ports 5440 / 6380 / 9010 are used so the project does not clash with other local databases.
+Host ports 5450 / 6390 / 9020 (and web 3200 / API 4200) are used so this project runs side by side with the original Dockter clinic system (5440 / 6380 / 9010, 3000 / 4000).
 
 ## Daily development
 
 ```bash
-pnpm dev                      # API on :4000 (nest --watch) and web on :3000 (next dev)
+pnpm dev                      # API on :4200 (nest --watch) and web on :3200 (next dev)
 ```
 
-- Website: http://localhost:3000 (redirects to `/fa` or the browser's language)
-- Admin: http://localhost:3000/fa/admin
-- API docs: http://localhost:4000/api/docs
+- Website: http://localhost:3200 (redirects to `/fa` or the browser's language)
+- Admin: http://localhost:3200/fa/admin
+- API docs: http://localhost:4200/api/docs
 
 The browser only talks to the web origin: Next.js proxies `/api/v1/*` to the API, so the httpOnly auth cookies
 are first-party.
@@ -52,10 +53,10 @@ All use the password in `SEED_USER_PASSWORD` (`.env`).
 
 | Email | Role |
 | --- | --- |
-| `admin@dockter.local` | Super Admin |
-| `doctor@dockter.local` | Doctor |
-| `reception@dockter.local` | Receptionist |
-| `accountant@dockter.local` | Accountant |
+| `admin@arya-hms.local` | Super Admin |
+| `doctor@arya-hms.local` | Doctor |
+| `reception@arya-hms.local` | Receptionist |
+| `accountant@arya-hms.local` | Accountant |
 
 Patients, appointments and payments in the seed are fake (fixed faker seed). Nothing comes from real patient documents.
 
@@ -68,7 +69,7 @@ pnpm test        # shared unit tests, db integration tests (test DB), API unit t
 pnpm test:e2e    # API end-to-end tests over HTTP against the test DB
 ```
 
-Integration and e2e tests use `TEST_DATABASE_URL` (`dockter_test`, created by `docker/postgres/init.sql`),
+Integration and e2e tests use `TEST_DATABASE_URL` (`hospital_test`, created by `docker/postgres/init.sql`),
 never the development database.
 
 ## Database workflow
@@ -86,7 +87,7 @@ never the development database.
   web app in the user's language.
 - Validation uses the Zod schemas from `packages/shared`; unknown fields are stripped.
 - `Accept-Language` sets the request locale.
-- Typed web client: `pnpm --filter @dockter/api build && pnpm --filter @dockter/api openapi && pnpm api:client`.
+- Typed web client: `pnpm --filter @arya-hms/api build && pnpm --filter @arya-hms/api openapi && pnpm api:client`.
 
 ## Security model
 
@@ -100,6 +101,11 @@ never the development database.
 - Multi-tenancy: every business table has `clinic_id`; the Prisma extension in `packages/db/src/scoping.ts`
   scopes every query to the signed-in user's clinic and rejects writes to another clinic.
 - Field encryption (AES-256-GCM) for national ID, medical notes and diagnosis text; HMAC hash of national ID for lookup.
+- Medical history is never overwritten: editing or removing a clinical record, prescription, vital signs or an allergy first keeps
+  the previous version, encrypted, in the append-only `medical_revisions` table (shown under "Change history").
+- Allergy check on every prescription (`packages/shared/src/utils/allergy.ts`): medicine names and common drug families only. The
+  interaction check (`interactions.ts`) is a short starter list of serious interactions, compared with the other lines and with
+  medicines the patient still takes. Neither replaces a drug database. A warned line needs a written reason, stored encrypted.
 - Ledger (`financial_transactions`) is append-only and completed payments are immutable (database triggers).
 - Helmet headers, strict CORS (`WEB_ORIGIN`), logs without bodies, cookies or auth headers.
 - Audit trail: every create/update/delete by a signed-in user is written to `audit_logs` by a global interceptor
@@ -125,7 +131,7 @@ Everything runs with Docker Compose behind Caddy, which gets and renews the HTTP
 First install on the server (DNS for `DOMAIN` and `files.DOMAIN` pointing at it, ports 80/443 open):
 
 ```bash
-git clone <repo> /opt/dockter && cd /opt/dockter
+git clone <repo> /opt/arya-hms && cd /opt/arya-hms
 cp .env.production.example .env.production        # fill in every value (openssl rand -base64 48 for secrets)
 dc="docker compose -f docker-compose.prod.yml --env-file .env.production"
 $dc build
@@ -172,7 +178,7 @@ production required reviewers. The web app can also run on Vercel (`apps/web`, r
 ## Accessibility and performance checks
 
 ```bash
-A11Y_BASE_URL=http://localhost:3000 SEED_USER_PASSWORD=… pnpm a11y
+A11Y_BASE_URL=http://localhost:3200 SEED_USER_PASSWORD=… pnpm a11y
 ```
 
 Runs axe-core (WCAG 2.1 A/AA rules) on the public pages and every admin screen in fa/ps/en, light and dark,

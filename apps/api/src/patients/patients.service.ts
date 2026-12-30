@@ -10,14 +10,15 @@ import {
   type PatientListQuery,
   type PatientProfile,
   type PatientSummary,
-} from "@dockter/shared";
-import { nextDocumentNumber, softDelete, type Prisma } from "@dockter/db";
+} from "@arya-hms/shared";
+import { nextDocumentNumber, softDelete, type Prisma } from "@arya-hms/db";
 import { z } from "zod";
-import { patientAllergySchema, patientContactSchema, updatePatientSchema } from "@dockter/shared";
+import { patientAllergySchema, patientContactSchema, updatePatientSchema } from "@arya-hms/shared";
 import { AppError } from "../common/app-error";
 import { CryptoService } from "../common/crypto.service";
 import { Page, skipTake } from "../common/page";
 import { ActivityService } from "../audit/activity.service";
+import { MedicalRevisionService } from "../medical/medical-revision.service";
 import type { AuthUser } from "../auth/auth.types";
 import { PrismaService, type ScopedTx } from "../prisma/prisma.service";
 import { StorageService } from "../storage/storage.service";
@@ -55,6 +56,7 @@ export class PatientsService {
     private readonly crypto: CryptoService,
     private readonly storage: StorageService,
     private readonly activity: ActivityService,
+    private readonly revisions: MedicalRevisionService,
   ) {}
 
   summary(p: PatientRow): PatientSummary {
@@ -248,9 +250,14 @@ export class PatientsService {
     });
   }
 
-  async removeAllergy(patientId: string, allergyId: string) {
-    const res = await this.prisma.db.patientAllergy.deleteMany({ where: { id: allergyId, patientId } });
-    if (!res.count) throw AppError.notFound();
+  async removeAllergy(patientId: string, allergyId: string, actor: AuthUser) {
+    await this.prisma.db.$transaction(async (tx: ScopedTx) => {
+      await this.revisions.lock(tx, allergyId);
+      const old = await tx.patientAllergy.findFirst({ where: { id: allergyId, patientId }, select: { allergen: true, reaction: true, severity: true } });
+      if (!old) throw AppError.notFound();
+      await this.revisions.keep(tx, actor, { patientId, entityId: allergyId, action: "delete", entityType: "patient_allergy", snapshot: old });
+      await tx.patientAllergy.deleteMany({ where: { id: allergyId, patientId } });
+    });
   }
 
   // ───────────── Visits ─────────────

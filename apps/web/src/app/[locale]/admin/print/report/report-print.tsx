@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { FaPrint } from "react-icons/fa6";
-import type { Locale, ReportType } from "@dockter/shared";
+import type { Locale, ReportType } from "@arya-hms/shared";
 import { useMe } from "@/lib/api/auth";
 import { useReport } from "@/lib/api/reports";
 import { digitsFor } from "@/lib/format";

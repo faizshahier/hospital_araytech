@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import type { Locale } from "@dockter/shared";
+import type { Locale } from "@arya-hms/shared";
 import { useCreateExpense, useExpenseCategories, usePaymentMethods } from "@/lib/api/billing";
 import { kabulDate } from "@/lib/format";
 import { CalendarPicker } from "@/components/site/calendar-picker";

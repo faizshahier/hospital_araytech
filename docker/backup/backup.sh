@@ -2,7 +2,7 @@
 # Daily PostgreSQL backup (master prompt C3/Part E): a compressed custom-format dump, a SHA-256 checksum,
 # an off-server copy to S3-compatible storage, and local retention.
 #
-# Needs:  DATABASE_URL                      postgresql://user:pass@host:5432/dockter
+# Needs:  DATABASE_URL                      postgresql://user:pass@host:5432/hospital
 # Optional:
 #   BACKUP_DIR=/backups                      where dumps are written
 #   BACKUP_KEEP_DAYS=14                      local retention
@@ -14,7 +14,7 @@ set -eu
 BACKUP_DIR="${BACKUP_DIR:-/backups}"
 KEEP_DAYS="${BACKUP_KEEP_DAYS:-14}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-FILE="$BACKUP_DIR/dockter-$STAMP.dump"
+FILE="$BACKUP_DIR/hms-$STAMP.dump"
 
 mkdir -p "$BACKUP_DIR"
 echo "[backup] dumping database to $FILE"
@@ -37,5 +37,5 @@ else
 fi
 
 # Local retention (keep the off-server bucket's own lifecycle rule for long-term copies).
-find "$BACKUP_DIR" -name 'dockter-*.dump*' -type f -mtime +"$KEEP_DAYS" -print -delete || true
+find "$BACKUP_DIR" -name 'hms-*.dump*' -type f -mtime +"$KEEP_DAYS" -print -delete || true
 echo "[backup] done: $FILE"

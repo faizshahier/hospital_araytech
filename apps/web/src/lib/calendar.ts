@@ -2,7 +2,7 @@
  * Calendar math for the date picker: Solar Hijri (fa/ps) or Gregorian (en).
  * The value exchanged with the API is always an ISO Gregorian date "YYYY-MM-DD"; "today" is today in Kabul.
  */
-import { gregorianToJalali, jalaliMonthLength, jalaliToGregorian, toZonedWallTime } from "@dockter/shared";
+import { gregorianToJalali, jalaliMonthLength, jalaliToGregorian, toZonedWallTime } from "@arya-hms/shared";
 
 export type CalendarKind = "persian" | "gregory";
 

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { DOSAGE_FORM, medicineLabel, type DosageForm, type MedicineView } from "@dockter/shared";
+import { DOSAGE_FORM, medicineLabel, type DosageForm, type MedicineView } from "@arya-hms/shared";
 import { useSaveMedicine } from "@/lib/api/medical";
 import { Button } from "../ui/button";
 import { Dialog } from "../ui/dialog";

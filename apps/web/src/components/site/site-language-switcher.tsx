@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { FaCheck, FaGlobe } from "react-icons/fa6";
-import { LOCALES, LOCALE_INFO } from "@dockter/shared";
+import { LOCALES, LOCALE_INFO } from "@arya-hms/shared";
 import { Link, usePathname } from "@/i18n/navigation";
 
 const SHORT: Record<string, string> = { en: "EN", fa: "دری", ps: "پښتو" };

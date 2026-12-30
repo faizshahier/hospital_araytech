@@ -1,4 +1,4 @@
-import type { Locale } from "@dockter/shared";
+import type { Locale } from "@arya-hms/shared";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { PrescriptionPrint } from "./prescription-print";

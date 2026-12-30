@@ -3,11 +3,11 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaCheck, FaPhone, FaStethoscope, FaUserDoctor, FaXmark } from "react-icons/fa6";
-import { PERMISSIONS, type Locale, type PatientSummary } from "@dockter/shared";
+import { PERMISSIONS, type Locale, type PatientSummary } from "@arya-hms/shared";
 import { useMe } from "@/lib/api/auth";
 import { useConfirmRequest, useRejectRequest, useRequests, type RequestRow } from "@/lib/api/clinic";
 import { dateTimeLabel, dayLabel, digitsFor, doctorName, kabulDate, serviceName } from "@/lib/format";
-import { formatDigits } from "@dockter/shared";
+import { formatDigits } from "@arya-hms/shared";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";

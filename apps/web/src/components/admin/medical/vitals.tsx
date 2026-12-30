@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaPlus, FaTrashCan } from "react-icons/fa6";
-import { fromCelsius, type TemperatureUnit, type VitalsView } from "@dockter/shared";
+import { fromCelsius, type TemperatureUnit, type VitalsView } from "@arya-hms/shared";
 import { useSaveVitals } from "@/lib/api/medical";
 import { Button, IconButton } from "../ui/button";
 import { Card, CardHeader } from "../ui/card";

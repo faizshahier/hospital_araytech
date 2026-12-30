@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { FaBell } from "react-icons/fa6";
-import { formatDigits, formatMoney, type Locale, type NotificationView } from "@dockter/shared";
+import { formatDigits, formatMoney, type Locale, type NotificationView } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { useMe } from "@/lib/api/auth";
 import { useMarkNotifications, useNotifications } from "@/lib/api/admin";

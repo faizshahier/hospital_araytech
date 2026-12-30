@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { CurrentUser, LoginInput, UpdatePreferencesInput } from "@dockter/shared";
+import type { CurrentUser, LoginInput, UpdatePreferencesInput } from "@arya-hms/shared";
 import { ApiError, api, unwrap } from "./client";
 
 export const meQueryKey = ["auth", "me"] as const;

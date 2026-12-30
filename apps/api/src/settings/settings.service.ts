@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { clinicSettingsSchema, letterheadSchema, type ClinicSettingsView } from "@dockter/shared";
+import { clinicSettingsSchema, letterheadSchema, type ClinicSettingsView } from "@arya-hms/shared";
 import { z } from "zod";
 import { AppError } from "../common/app-error";
 import type { AuthUser } from "../auth/auth.types";

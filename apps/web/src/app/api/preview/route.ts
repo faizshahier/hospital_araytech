@@ -1,7 +1,7 @@
 import { draftMode } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 
-const API_URL = process.env.API_URL ?? "http://localhost:4000";
+const API_URL = process.env.API_URL ?? "http://localhost:4200";
 
 /** Only paths of this website (no open redirect): /fa, /ps/about, /en/services/x … */
 function safePath(raw: string | null): string {

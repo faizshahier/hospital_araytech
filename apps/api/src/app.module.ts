@@ -8,13 +8,14 @@ import type Redis from "ioredis";
 import { ClsModule } from "nestjs-cls";
 import { LoggerModule } from "nestjs-pino";
 import { ZodValidationPipe } from "nestjs-zod";
-import { negotiateLocale } from "@dockter/shared";
+import { negotiateLocale } from "@arya-hms/shared";
 import { env } from "./config/env";
 import { AllExceptionsFilter } from "./common/http-exception.filter";
 import { ResponseEnvelopeInterceptor } from "./common/response.interceptor";
 import type { AppClsStore } from "./context/cls";
 import { AppointmentsModule } from "./appointments/appointments.module";
 import { MedicalModule } from "./medical/medical.module";
+import { MedicalRevisionModule } from "./medical/medical-revision.service";
 import { BillingModule } from "./billing/billing.module";
 import { CatalogModule } from "./catalog/catalog.module";
 import { DoctorsModule } from "./doctors/doctors.module";
@@ -84,6 +85,7 @@ import { UsersModule } from "./users/users.module";
     StorageModule,
     CmsModule,
     CryptoModule,
+    MedicalRevisionModule,
     PatientsModule,
     AppointmentsModule,
     DoctorsModule,

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { PERMISSIONS } from "@dockter/shared";
+import { PERMISSIONS } from "@arya-hms/shared";
 import { useMe } from "@/lib/api/auth";
 import { useRequests } from "@/lib/api/clinic";
 import { kabulDate } from "@/lib/format";

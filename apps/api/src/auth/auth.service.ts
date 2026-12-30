@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
-import type { ChangePasswordInput, LoginInput, UpdatePreferencesInput } from "@dockter/shared";
+import type { ChangePasswordInput, LoginInput, UpdatePreferencesInput } from "@arya-hms/shared";
 import { env } from "../config/env";
 import { AppError } from "../common/app-error";
 import { ActivityService } from "../audit/activity.service";

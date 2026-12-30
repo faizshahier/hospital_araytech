@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import type Redis from "ioredis";
 import { ClsService } from "nestjs-cls";
-import type { CmsDocument, Locale, PublicSite } from "@dockter/shared";
+import type { CmsDocument, Locale, PublicSite } from "@arya-hms/shared";
 import { AppError } from "../common/app-error";
 import { env } from "../config/env";
 import type { AppClsStore } from "../context/cls";

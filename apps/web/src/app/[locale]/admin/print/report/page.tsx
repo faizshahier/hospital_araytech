@@ -1,4 +1,4 @@
-import { REPORT_TYPES, type Locale, type ReportType } from "@dockter/shared";
+import { REPORT_TYPES, type Locale, type ReportType } from "@arya-hms/shared";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { ReportPrint } from "./report-print";

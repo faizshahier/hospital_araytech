@@ -1,6 +1,6 @@
 import { hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
-import { CLINIC_TIME_ZONE } from "@dockter/shared";
+import { CLINIC_TIME_ZONE } from "@arya-hms/shared";
 import { routing } from "./routing";
 
 export default getRequestConfig(async ({ requestLocale }) => {

@@ -7,6 +7,7 @@ import {
   PERMISSIONS,
   medicalNoteSchema,
   medicalRecordSchema,
+  medicalRevisionQuerySchema,
   medicineQuerySchema,
   medicineSchema,
   prescriptionSchema,
@@ -16,7 +17,7 @@ import {
   updateVisitSchema,
   visitListQuerySchema,
   vitalsSchema,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { CurrentUser, RequirePermissions } from "../common/decorators";
 import type { AuthUser } from "../auth/auth.types";
 import { ActivityService } from "../audit/activity.service";
@@ -31,6 +32,7 @@ class UpdateVisitDto extends createZodDto(updateVisitSchema) {}
 class VitalsDto extends createZodDto(vitalsSchema) {}
 class MedicalRecordDto extends createZodDto(medicalRecordSchema) {}
 class UpdateMedicalRecordDto extends createZodDto(updateMedicalRecordSchema) {}
+class MedicalRevisionQueryDto extends createZodDto(medicalRevisionQuerySchema) {}
 class MedicalNoteDto extends createZodDto(medicalNoteSchema) {}
 class PrescriptionDto extends createZodDto(prescriptionSchema) {}
 class UpdatePrescriptionDto extends createZodDto(updatePrescriptionSchema) {}
@@ -108,6 +110,13 @@ export class MedicalRecordsController {
     return this.medical.history(id, user);
   }
 
+  @Get("patients/:id/medical-revisions")
+  @RequirePermissions(PERMISSIONS.MEDICAL_READ)
+  @ApiOperation({ summary: "Earlier versions of edited or removed records, prescriptions, vitals and allergies, newest first (at most 200). Viewing is audited." })
+  revisions(@Param("id", ParseUUIDPipe) id: string, @Query() q: MedicalRevisionQueryDto, @CurrentUser() user: AuthUser) {
+    return this.medical.revisions(id, q.entityId, user);
+  }
+
   @Post("patients/:id/medical-notes")
   @RequirePermissions(PERMISSIONS.MEDICAL_CREATE)
   addNote(@Param("id", ParseUUIDPipe) id: string, @Body() body: MedicalNoteDto, @CurrentUser() user: AuthUser) {
@@ -146,7 +155,7 @@ export class PrescriptionsController {
 
   @Post()
   @RequirePermissions(PERMISSIONS.MEDICAL_CREATE)
-  @ApiOperation({ summary: "Write a prescription for a visit. Every line needs a catalog medicine, frequency and route." })
+  @ApiOperation({ summary: "Write a prescription for a visit. Every line needs a catalog medicine, frequency and route; a line matching a recorded allergy or a known interaction needs safetyOverrideReason." })
   create(@Body() body: PrescriptionDto, @CurrentUser() user: AuthUser) {
     return this.medical.createPrescription(body, user);
   }

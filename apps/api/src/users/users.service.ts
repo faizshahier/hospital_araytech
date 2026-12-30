@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type { AdminResetPasswordInput, CreateUserInput, PaginationQuery, UpdateUserInput } from "@dockter/shared";
-import { softDelete, type Prisma } from "@dockter/db";
+import type { AdminResetPasswordInput, CreateUserInput, PaginationQuery, UpdateUserInput } from "@arya-hms/shared";
+import { softDelete, type Prisma } from "@arya-hms/db";
 import { AppError } from "../common/app-error";
 import { Page, skipTake } from "../common/page";
 import { ActivityService } from "../audit/activity.service";

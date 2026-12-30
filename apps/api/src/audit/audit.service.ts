@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import type { Prisma } from "@dockter/db";
+import type { Prisma } from "@arya-hms/db";
 import { ClsService } from "nestjs-cls";
 import type { AppClsStore } from "../context/cls";
 import { PrismaService } from "../prisma/prisma.service";

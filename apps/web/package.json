@@ -1,10 +1,10 @@
 {
-  "name": "@dockter/web",
+  "name": "@arya-hms/web",
   "version": "0.1.0",
   "private": true,
   "description": "Next.js app: public website, CMS panel and clinic dashboard.",
   "scripts": {
-    "dev": "next dev --port 3000",
+    "dev": "next dev --port 3200",
     "build": "next build",
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit",
@@ -13,7 +13,7 @@
     "api:client": "openapi-typescript ../api/openapi.json -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
-    "@dockter/shared": "workspace:*",
+    "@arya-hms/shared": "workspace:*",
     "@hookform/resolvers": "7.0.8",
     "@tanstack/react-query": "5.108.2",
     "framer-motion": "14.14.0",

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { LOCALES, type CmsCredential, type CredentialInput } from "@dockter/shared";
+import { LOCALES, type CmsCredential, type CredentialInput } from "@arya-hms/shared";
 import { useCmsDocument, useSaveItem } from "@/lib/api/cms";
 import { useRuntimeMessage } from "@/lib/use-message";
 import { CollectionEditor } from "@/components/admin/cms/collection-editor";

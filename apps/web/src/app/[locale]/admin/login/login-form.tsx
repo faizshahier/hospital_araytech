@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FaEye, FaEyeSlash } from "react-icons/fa6";
-import { loginSchema, type LoginInput } from "@dockter/shared";
+import { loginSchema, type LoginInput } from "@arya-hms/shared";
 import { useLogin } from "@/lib/api/auth";
 import { useRuntimeMessage } from "@/lib/use-message";
 

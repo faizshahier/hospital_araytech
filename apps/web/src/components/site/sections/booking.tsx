@@ -15,7 +15,7 @@ import {
   type PublicDoctor,
   type PublicMedia,
   type PublicSlot,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { api, unwrap } from "@/lib/api/client";
 import { weekdayOfIso } from "@/lib/calendar";
 import { useRuntimeMessage } from "@/lib/use-message";

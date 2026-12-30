@@ -15,7 +15,7 @@ import {
   permissionGroup,
   toZonedWallTime,
   type SystemRoleKey,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { createPrismaClient } from "../../src/client";
 import { FieldCrypto, loadFieldCryptoKeys } from "../../src/crypto";
 import { nextDocumentNumber } from "../../src/sequences";
@@ -29,7 +29,7 @@ try {
   /* env provided by the shell */
 }
 
-const CLINIC_SLUG = "dockter-clinic";
+const CLINIC_SLUG = "arya-hms";
 const D = (v: string | number) => new Prisma.Decimal(v);
 
 faker.seed(2026);
@@ -146,10 +146,10 @@ async function seedUsers(prisma: PrismaClient, clinicId: string, roles: Record<S
         ...(process.env.SEED_DOCTOR_EMAIL ? [{ email: process.env.SEED_DOCTOR_EMAIL, fullName: "Clinic Doctor", role: "doctor" as const, locale: "fa" as const }] : []),
       ]
     : [
-        { email: "admin@dockter.local", fullName: "Clinic Administrator", role: "super_admin", locale: "en" },
-        { email: "doctor@dockter.local", fullName: "Clinic Doctor", role: "doctor", locale: "fa" },
-        { email: "reception@dockter.local", fullName: "Reception Desk", role: "receptionist", locale: "fa" },
-        { email: "accountant@dockter.local", fullName: "Clinic Accountant", role: "accountant", locale: "ps" },
+        { email: "admin@arya-hms.local", fullName: "Clinic Administrator", role: "super_admin", locale: "en" },
+        { email: "doctor@arya-hms.local", fullName: "Clinic Doctor", role: "doctor", locale: "fa" },
+        { email: "reception@arya-hms.local", fullName: "Reception Desk", role: "receptionist", locale: "fa" },
+        { email: "accountant@arya-hms.local", fullName: "Clinic Accountant", role: "accountant", locale: "ps" },
       ];
   const ids = {} as Partial<Record<SystemRoleKey, string>>;
   for (const a of accounts) {
@@ -575,7 +575,7 @@ async function main() {
     console.log(
       `Seeded clinic "${clinic.name}": 4 users, 30 patients, ${appointmentCount} appointments, ${paymentCount} payments, website content in en/fa/ps.`,
     );
-    console.log("Demo logins (password = SEED_USER_PASSWORD): admin@, doctor@, reception@, accountant@dockter.local");
+    console.log("Demo logins (password = SEED_USER_PASSWORD): admin@, doctor@, reception@, accountant@arya-hms.local");
   } finally {
     await prisma.$disconnect();
   }

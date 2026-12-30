@@ -1,6 +1,6 @@
 import { SetMetadata, applyDecorators, createParamDecorator, type ExecutionContext } from "@nestjs/common";
 import { ApiExtension } from "@nestjs/swagger";
-import type { PermissionKey } from "@dockter/shared";
+import type { PermissionKey } from "@arya-hms/shared";
 import type { AuthUser } from "../auth/auth.types";
 
 export const IS_PUBLIC = "isPublic";

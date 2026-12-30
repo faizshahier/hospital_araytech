@@ -3,7 +3,7 @@ import { Body, Controller, Get, HttpCode, Patch, Post, Req, Res } from "@nestjs/
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
 import type { Request, Response } from "express";
-import type { CurrentUser as CurrentUserShape } from "@dockter/shared";
+import type { CurrentUser as CurrentUserShape } from "@arya-hms/shared";
 import { env } from "../config/env";
 import { CurrentUser, Public } from "../common/decorators";
 import { AuthContextService } from "./auth-context.service";

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import type { Locale } from "@dockter/shared";
+import type { Locale } from "@arya-hms/shared";
 import { Tag } from "@/components/site/tag";
 import { DoctorCard } from "@/components/site/sections/doctors-section";
 import { getDoctors, getSite, type Content } from "@/lib/site";

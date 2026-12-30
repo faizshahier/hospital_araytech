@@ -15,7 +15,7 @@ import {
   timeOffSchema,
   weeklyScheduleSchema,
   type Locale,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { AppError } from "../common/app-error";
 import { CurrentUser, Public, RequireAnyPermission, RequirePermissions } from "../common/decorators";
 import type { AuthUser } from "../auth/auth.types";

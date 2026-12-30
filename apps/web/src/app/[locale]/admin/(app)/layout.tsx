@@ -1,4 +1,4 @@
-import type { Locale } from "@dockter/shared";
+import type { Locale } from "@arya-hms/shared";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AdminShell } from "@/components/admin/admin-shell";

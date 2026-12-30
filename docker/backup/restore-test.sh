@@ -8,14 +8,14 @@ set -eu
 
 : "${DATABASE_URL:?DATABASE_URL is required}"
 BACKUP_DIR="${BACKUP_DIR:-/backups}"
-FILE="${1:-$(ls -1t "$BACKUP_DIR"/dockter-*.dump 2>/dev/null | head -n 1)}"
+FILE="${1:-$(ls -1t "$BACKUP_DIR"/hms-*.dump 2>/dev/null | head -n 1)}"
 [ -n "$FILE" ] && [ -f "$FILE" ] || { echo "[restore-test] FAIL: no backup file found in $BACKUP_DIR"; exit 1; }
 
 if [ -f "$FILE.sha256" ]; then
   ( cd "$(dirname "$FILE")" && sha256sum -c "$(basename "$FILE").sha256" >/dev/null ) || { echo "[restore-test] FAIL: checksum mismatch for $FILE"; exit 1; }
 fi
 
-SCRATCH="dockter_restore_test_$(date -u +%Y%m%d%H%M%S)"
+SCRATCH="hms_restore_test_$(date -u +%Y%m%d%H%M%S)"
 BASE_URL="${DATABASE_URL%/*}"            # postgresql://user:pass@host:port
 LIVE_DB="${DATABASE_URL##*/}"; LIVE_DB="${LIVE_DB%%\?*}"
 ADMIN_URL="$BASE_URL/postgres"
@@ -33,7 +33,7 @@ fail=0
 check() { if [ "$2" = "$3" ]; then echo "  ok    $1 ($2)"; else echo "  FAIL  $1: expected '$3', got '$2'"; fail=1; fi; }
 
 echo "[restore-test] comparing with the live database $LIVE_DB"
-for t in clinics users patients appointments patient_visits prescriptions invoices payments financial_transactions audit_logs; do
+for t in clinics users patients appointments patient_visits prescriptions medical_revisions invoices payments financial_transactions audit_logs; do
   restored="$(q "$SCRATCH_URL" "SELECT count(*) FROM $t")"
   live="$(q "$DATABASE_URL" "SELECT count(*) FROM $t")"
   # The live database may have grown since the dump; the restore must not have fewer rows than the dump held.
@@ -44,6 +44,7 @@ check "balance view works" "$(q "$SCRATCH_URL" "SELECT count(*) >= 0 FROM v_pati
 check "daily totals view works" "$(q "$SCRATCH_URL" "SELECT count(*) >= 0 FROM v_daily_totals")" "t"
 check "ledger is still append-only" "$(q "$SCRATCH_URL" "SELECT count(*) FROM pg_trigger WHERE tgname = 'financial_transactions_no_update'")" "1"
 check "payments are still immutable" "$(q "$SCRATCH_URL" "SELECT count(*) FROM pg_trigger WHERE tgname = 'payments_no_change'")" "1"
+check "medical history is still append-only" "$(q "$SCRATCH_URL" "SELECT count(*) FROM pg_trigger WHERE tgname = 'medical_revisions_no_change'")" "1"
 check "double-booking guard present" "$(q "$SCRATCH_URL" "SELECT count(*) FROM pg_constraint WHERE conname = 'appointments_no_overlap'")" "1"
 check "migrations recorded" "$(q "$SCRATCH_URL" "SELECT count(*) > 0 FROM _prisma_migrations WHERE finished_at IS NOT NULL")" "t"
 

@@ -1,4 +1,4 @@
-// Dockter platform — single source of truth for the data model (master prompt, Part B).
+// Arya Tech HMS (clinic + hospital), based on the Dockter platform — single source of truth for the data model (master prompt, Part B).
 //
 // Conventions
 // - UUID v7 primary keys, timestamptz in UTC, snake_case tables and columns.
@@ -821,23 +821,24 @@ model Patient {
   updatedById       String?           @map("updated_by") @db.Uuid
   deletedAt         DateTime?         @map("deleted_at") @db.Timestamptz(3)
 
-  clinic         Clinic            @relation(fields: [clinicId], references: [id])
-  branch         ClinicBranch?     @relation(fields: [branchId], references: [id])
-  specialty      Specialty?        @relation(fields: [specialtyId], references: [id], onDelete: SetNull)
-  doctor         Doctor?           @relation(fields: [doctorId], references: [id], onDelete: SetNull)
-  contacts       PatientContact[]
-  allergies      PatientAllergy[]
-  documents      PatientDocument[]
-  visits         PatientVisit[]
-  appointments   Appointment[]
-  medicalRecords MedicalRecord[]
-  diagnoses      Diagnosis[]
-  treatments     Treatment[]
-  prescriptions  Prescription[]
-  medicalNotes   MedicalNote[]
-  invoices       Invoice[]
-  payments       Payment[]
-  receipts       PaymentReceipt[]
+  clinic           Clinic            @relation(fields: [clinicId], references: [id])
+  branch           ClinicBranch?     @relation(fields: [branchId], references: [id])
+  specialty        Specialty?        @relation(fields: [specialtyId], references: [id], onDelete: SetNull)
+  doctor           Doctor?           @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  contacts         PatientContact[]
+  allergies        PatientAllergy[]
+  documents        PatientDocument[]
+  visits           PatientVisit[]
+  appointments     Appointment[]
+  medicalRecords   MedicalRecord[]
+  diagnoses        Diagnosis[]
+  treatments       Treatment[]
+  prescriptions    Prescription[]
+  medicalNotes     MedicalNote[]
+  invoices         Invoice[]
+  payments         Payment[]
+  receipts         PaymentReceipt[]
+  medicalRevisions MedicalRevision[]
 
   @@index([clinicId, createdAt])
   @@index([clinicId, phone])
@@ -1322,6 +1323,8 @@ model Prescription {
   chiefComplaints         String?   @map("chief_complaints")
   /// Encrypted provisional diagnosis (diagnosis free text).
   provisionalDiagnosisEnc String?   @map("provisional_diagnosis_enc")
+  /// Encrypted reason for prescribing despite an allergy or interaction warning.
+  safetyOverrideReasonEnc String?   @map("safety_override_reason_enc")
   /// Consultation request / patient instructions (tests, imaging, advice).
   instructions            String?
   followUpDate            DateTime? @map("follow_up_date") @db.Date
@@ -1341,6 +1344,29 @@ model Prescription {
   @@index([visitId])
   @@index([doctorId])
   @@map("prescriptions")
+}
+
+/// What a clinical entry said before an edit or removal. Append-only (database trigger).
+model MedicalRevision {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  clinicId    String   @map("clinic_id") @db.Uuid
+  patientId   String   @map("patient_id") @db.Uuid
+  /// medical_record | prescription | visit_vitals | patient_allergy
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id") @db.Uuid
+  /// update | delete
+  action      String
+  /// Encrypted JSON of the replaced version, as the API showed it.
+  snapshotEnc String   @map("snapshot_enc")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdById String?  @map("created_by") @db.Uuid
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([clinicId, patientId, createdAt])
+  @@index([patientId])
+  @@index([entityId, createdAt])
+  @@map("medical_revisions")
 }
 
 /// Medicine catalog — chosen with autocomplete so names and strengths are spelled consistently.

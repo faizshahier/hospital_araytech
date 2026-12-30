@@ -5,7 +5,7 @@
  * (NATIONAL_ID_HMAC_KEY) so they can be matched exactly without decrypting every row.
  */
 import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "node:crypto";
-import { toLatinDigits } from "@dockter/shared";
+import { toLatinDigits } from "@arya-hms/shared";
 
 const VERSION = "v1";
 

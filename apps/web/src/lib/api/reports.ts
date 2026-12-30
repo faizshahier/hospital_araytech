@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { DashboardView, ExportRequestInput, ExportView, Locale, ReportDocument, ReportType } from "@dockter/shared";
+import type { DashboardView, ExportRequestInput, ExportView, Locale, ReportDocument, ReportType } from "@arya-hms/shared";
 import { call } from "./clinic";
 
 export function useDashboard(locale: Locale) {

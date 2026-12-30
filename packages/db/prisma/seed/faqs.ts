@@ -2,7 +2,7 @@
  * Starter FAQ for the website (Phase 2). General practical questions only — no medical claims.
  * The clinic should review and edit these in the CMS. Safe to run again: it does nothing when FAQs exist.
  */
-import type { Locale } from "@dockter/shared";
+import type { Locale } from "@arya-hms/shared";
 import type { PrismaClient } from "../../src/generated/prisma/client";
 
 const FAQS: Record<Locale, { question: string; answer: string }>[] = [

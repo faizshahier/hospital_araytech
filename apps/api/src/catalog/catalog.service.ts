@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { Prisma } from "@dockter/db";
-import { type ServiceListQuery, type ServiceView, serviceSchema } from "@dockter/shared";
+import { Prisma } from "@arya-hms/db";
+import { type ServiceListQuery, type ServiceView, serviceSchema } from "@arya-hms/shared";
 import type { z } from "zod";
 import { AppError } from "../common/app-error";
 import { Page, skipTake } from "../common/page";

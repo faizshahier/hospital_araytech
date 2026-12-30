@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { LOCALES } from "@dockter/shared";
+import { LOCALES } from "@arya-hms/shared";
 import { getDoctors, getSite } from "@/lib/site";
 import { languageAlternates, localeUrl } from "@/lib/seo";
 

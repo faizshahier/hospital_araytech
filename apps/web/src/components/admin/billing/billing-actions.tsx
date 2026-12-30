@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { minorToMoney, moneyToMinor, type InvoiceView, type Locale, type PaymentView } from "@dockter/shared";
+import { minorToMoney, moneyToMinor, type InvoiceView, type Locale, type PaymentView } from "@arya-hms/shared";
 import { useAllocate, usePatientBilling, useRefund, useReversePayment, useVoidInvoice } from "@/lib/api/billing";
 import { patientName } from "@/lib/format";
 import { Badge } from "../ui/badge";

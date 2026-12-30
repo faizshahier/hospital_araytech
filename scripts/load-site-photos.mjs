@@ -5,7 +5,7 @@
  * Uses the normal CMS API, so images are resized, stripped of metadata and stored like any upload.
  * Safe to run again: photos already in the library (same English alt text) are reused, not uploaded twice.
  *
- *   pnpm photos:load                       # local dev: API on http://localhost:4000, admin@dockter.local
+ *   pnpm photos:load                       # local dev: API on http://localhost:4200, admin@arya-hms.local
  *   API_URL=… ADMIN_EMAIL=… ADMIN_PASSWORD=… pnpm photos:load
  *
  * These are free Unsplash stock photos (see site-photos/CREDITS.md), not photos of the clinic's own staff.
@@ -22,8 +22,8 @@ try {
   /* env from the shell */
 }
 
-const API = (process.env.API_URL ?? "http://localhost:4000").replace(/\/$/, "") + "/api/v1";
-const EMAIL = process.env.ADMIN_EMAIL ?? "admin@dockter.local";
+const API = (process.env.API_URL ?? "http://localhost:4200").replace(/\/$/, "") + "/api/v1";
+const EMAIL = process.env.ADMIN_EMAIL ?? "admin@arya-hms.local";
 const PASSWORD = process.env.ADMIN_PASSWORD ?? process.env.SEED_USER_PASSWORD;
 if (!PASSWORD) throw new Error("Set ADMIN_PASSWORD (or SEED_USER_PASSWORD in .env).");
 

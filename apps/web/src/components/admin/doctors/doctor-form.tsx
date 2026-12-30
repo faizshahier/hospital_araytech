@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { FaCamera, FaPlus, FaTrashCan, FaUserDoctor } from "react-icons/fa6";
-import type { DoctorDetail, DoctorInput, Locale } from "@dockter/shared";
+import type { DoctorDetail, DoctorInput, Locale } from "@arya-hms/shared";
 import { uploadDoctorPhoto, useAllServices, useLinkableUsers, useSaveDoctor, useSaveSpecialty, useSpecialties } from "@/lib/api/doctors";
 import { localText, serviceName } from "@/lib/format";
 import { useRuntimeMessage } from "@/lib/use-message";

@@ -22,7 +22,7 @@ import {
   type ReportLabels,
   type ReportQuery,
   type ReportTable,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { AppError } from "../common/app-error";
 import { PrismaService } from "../prisma/prisma.service";
 

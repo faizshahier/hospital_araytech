@@ -7,8 +7,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { Locale } from "@dockter/shared";
-import { LOCALES } from "@dockter/shared";
+import type { Locale } from "@arya-hms/shared";
+import { LOCALES } from "@arya-hms/shared";
 import type { Prisma, PrismaClient } from "../../src/generated/prisma/client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the legacy translation files are untyped JS objects */

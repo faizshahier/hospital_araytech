@@ -1,5 +1,5 @@
 import { Global, Injectable, Module } from "@nestjs/common";
-import { FieldCrypto, loadFieldCryptoKeys } from "@dockter/db";
+import { FieldCrypto, loadFieldCryptoKeys } from "@arya-hms/db";
 import { env } from "../config/env";
 
 /** Field encryption (national ID, medical notes, diagnosis text) with keys from the environment. */

@@ -12,10 +12,10 @@ try {
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 /** Where CMS images are served from (must match the API PUBLIC_MEDIA_BASE_URL). */
-const MEDIA_BASE = new URL(process.env.PUBLIC_MEDIA_BASE_URL ?? "http://localhost:4000/api/v1/public/media");
+const MEDIA_BASE = new URL(process.env.PUBLIC_MEDIA_BASE_URL ?? "http://localhost:4200/api/v1/public/media");
 
 /** Where the NestJS API listens. The browser never calls it directly: /api/v1/* is proxied, so auth cookies stay first-party. */
-const API_URL = process.env.API_URL ?? "http://localhost:4000";
+const API_URL = process.env.API_URL ?? "http://localhost:4200";
 
 const config: NextConfig = {
   reactStrictMode: true,

@@ -1,6 +1,6 @@
 /**
  * Writes apps/api/openapi.json without starting the HTTP server. Used to generate the typed web client:
- *   pnpm --filter @dockter/api build && pnpm --filter @dockter/api openapi && pnpm api:client
+ *   pnpm --filter @arya-hms/api build && pnpm --filter @arya-hms/api openapi && pnpm api:client
  */
 import "reflect-metadata";
 import { writeFileSync } from "node:fs";

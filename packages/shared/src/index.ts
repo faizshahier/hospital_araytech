@@ -8,6 +8,8 @@ export * from "./utils/jalali";
 export * from "./utils/date";
 export * from "./utils/money";
 export * from "./utils/words";
+export * from "./utils/allergy";
+export * from "./utils/interactions";
 export * from "./schemas/common";
 export * from "./schemas/auth";
 export * from "./schemas/public";

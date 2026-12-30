@@ -1609,6 +1609,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/patients/{id}/medical-revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Earlier versions of edited or removed records, prescriptions, vitals and allergies, newest first (at most 200). Viewing is audited.
+         * @description Requires: medical.read.
+         */
+        get: operations["MedicalRecordsController_revisions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/patients/{id}/medical-notes": {
         parameters: {
             query?: never;
@@ -1660,14 +1680,14 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Soft-delete a clinical record.
+         * Soft-delete a clinical record (it stays in the change history).
          * @description Requires: medical.delete.
          */
         delete: operations["MedicalRecordsController_remove"];
         options?: never;
         head?: never;
         /**
-         * Edit a clinical record (diagnoses and treatments are replaced).
+         * Edit a clinical record (diagnoses and treatments are replaced; the previous version is kept).
          * @description Requires: medical.update.
          */
         patch: operations["MedicalRecordsController_update"];
@@ -1683,7 +1703,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Write a prescription for a visit. Every line needs a catalog medicine, frequency and route.
+         * Write a prescription for a visit. Every line needs a catalog medicine, frequency and route; a line matching a recorded allergy or a known interaction needs safetyOverrideReason.
          * @description Requires: medical.create.
          */
         post: operations["PrescriptionsController_create"];
@@ -1707,7 +1727,7 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Edit a prescription (lines are replaced; each needs frequency and route).
+         * Edit a prescription (lines are replaced; the previous version is kept). A line matching a recorded allergy or a known interaction needs safetyOverrideReason.
          * @description Requires: medical.update.
          */
         patch: operations["PrescriptionsController_update"];
@@ -2878,6 +2898,7 @@ export interface components {
             provisionalDiagnosis: string | null;
             instructions: string | null;
             followUpDate: string | null;
+            safetyOverrideReason: string | null;
             items: {
                 /** Format: uuid */
                 medicineId: string;
@@ -2897,6 +2918,7 @@ export interface components {
             provisionalDiagnosis: string | null;
             instructions: string | null;
             followUpDate: string | null;
+            safetyOverrideReason: string | null;
             items: {
                 /** Format: uuid */
                 medicineId: string;
@@ -8771,6 +8793,63 @@ export interface operations {
     MedicalRecordsController_history: {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation failed — error.details lists { path, message } per field (message is a translation key). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not signed in or session expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Signed in, but a required permission is missing. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too many requests — slow down. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    MedicalRecordsController_revisions: {
+        parameters: {
+            query?: {
+                entityId?: string;
+            };
             header?: never;
             path: {
                 id: string;

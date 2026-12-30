@@ -27,7 +27,7 @@ export function configureApp(app: NestExpressApplication): void {
 
 export function buildOpenApi(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
-    .setTitle("Dockter Clinic API")
+    .setTitle("Arya Tech HMS API")
     .setDescription(
       "REST API for the website CMS and clinic management system. Responses use { success, data, meta }; " +
         "errors use { success: false, error: { code, message, details } } where message is a translation key.",

@@ -4,7 +4,7 @@ import { ApiOperation, ApiQuery, ApiTags } from "@nestjs/swagger";
 import { SkipThrottle, Throttle } from "@nestjs/throttler";
 import type { Request, Response } from "express";
 import { createZodDto } from "nestjs-zod";
-import { appointmentRequestSchema, isLocale, type PublicSite } from "@dockter/shared";
+import { appointmentRequestSchema, isLocale, type PublicSite } from "@arya-hms/shared";
 import { Public } from "../common/decorators";
 import { AppError } from "../common/app-error";
 import { env } from "../config/env";

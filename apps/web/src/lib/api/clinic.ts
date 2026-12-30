@@ -19,7 +19,7 @@ import type {
   TimeOffInput,
   UpdatePatientInput,
   WeeklyScheduleInput,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { ApiError, api, refreshSession } from "./client";
 
 /* The generated client has no response types for these endpoints yet. */

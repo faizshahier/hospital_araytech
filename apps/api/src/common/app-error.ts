@@ -1,5 +1,5 @@
 import { HttpStatus } from "@nestjs/common";
-import { ERROR_CODES, type ErrorCode } from "@dockter/shared";
+import { ERROR_CODES, type ErrorCode } from "@arya-hms/shared";
 
 /** Domain error with a stable code; the filter turns it into { success: false, error: { code, message, details } }. */
 export class AppError extends Error {

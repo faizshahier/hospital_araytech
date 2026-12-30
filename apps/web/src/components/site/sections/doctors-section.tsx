@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { GoArrowUpRight } from "react-icons/go";
-import type { PublicDoctor } from "@dockter/shared";
+import type { PublicDoctor } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { Button } from "../button";
 import { Photo } from "../photo";

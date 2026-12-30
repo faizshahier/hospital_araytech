@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { FaArrowRight } from "react-icons/fa6";
-import { formatDigits, type Locale } from "@dockter/shared";
+import { formatDigits, type Locale } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { useMe } from "@/lib/api/auth";
 import { useDoctorList } from "@/lib/api/doctors";

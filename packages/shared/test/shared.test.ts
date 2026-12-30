@@ -17,6 +17,8 @@ import {
   jalaliMonthRange,
   jalaliToGregorian,
   loginSchema,
+  findInteractions,
+  matchingAllergens,
   negotiateLocale,
   normalizeMoney,
   normalizePhone,
@@ -26,6 +28,43 @@ import {
   toLatinDigits,
   toPersianDigits,
 } from "../src";
+
+describe("allergy check", () => {
+  const hits = (allergen: string, name: string, genericName?: string) => matchingAllergens({ name, genericName }, [allergen]).length > 0;
+  it("recognises names, drug families, brands and Dari spellings", () => {
+    expect(hits("Penicillin", "AMOXICILLIN 500MG")).toBe(true);
+    expect(hits("penicilin", "AUGMENTIN")).toBe(true);
+    expect(hits("پنسلین", "AMPICLOX", "Ampicillin + Cloxacillin")).toBe(true);
+    expect(hits("پنی‌سیلین", "CO-AMOXICLAV")).toBe(true);
+    expect(hits("Aspirin", "BRUFEN")).toBe(true);
+    expect(hits("Sulfa drugs", "SEPTRIN")).toBe(true);
+    expect(hits("Allergic to tramadol", "TRAMADOL50")).toBe(true);
+  });
+  it("does not warn about unrelated medicines", () => {
+    expect(hits("Penicillin", "PANADOL")).toBe(false);
+    expect(hits("Sulfa", "FERROUS SULFATE")).toBe(false);
+    expect(hits("سفیدهٔ تخم مرغ", "CEFIXIME")).toBe(false);
+    expect(hits("No known drug allergy", "AMOXICILLIN")).toBe(false);
+  });
+});
+
+describe("drug interactions", () => {
+  const risk = (a: string, b: string) => findInteractions({ name: a }, [{ name: b }])[0]?.risk;
+  it("warns in both directions, by brand or generic name", () => {
+    expect(risk("WARFARIN", "BRUFEN")).toBe("bleeding");
+    expect(risk("BRUFEN", "WARFARIN")).toBe("bleeding");
+    expect(risk("TIZANIDINE", "CIPROFLOXACIN 500MG")).toBe("low_pressure");
+    expect(risk("LISINOPRIL", "ALDACTONE")).toBe("potassium");
+    expect(risk("TRAMADOL", "DIAZEPAM")).toBe("breathing");
+    expect(risk("DICLOFENAC", "IBUPROFEN")).toBe("bleeding");
+  });
+  it("stays silent for unrelated, repeated and topical medicines", () => {
+    expect(risk("PANADOL", "OMEPRAZOLE")).toBeUndefined();
+    expect(risk("BRUFEN", "BRUFEN")).toBeUndefined();
+    expect(findInteractions({ name: "BRUFEN", genericName: "Ibuprofen" }, [{ name: "IBUGESIC", genericName: "ibuprofen" }])).toEqual([]);
+    expect(findInteractions({ name: "WARFARIN" }, [{ name: "VOLTAREN", genericName: "Diclofenac", dosageForm: "GEL" }])).toEqual([]);
+  });
+});
 
 describe("digits", () => {
   it("converts Persian and Arabic digits to Latin", () => {

@@ -12,7 +12,7 @@ import type {
   ServiceView,
   SpecialtyInput,
   SpecialtyView,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { ApiError, refreshSession } from "./client";
 import { call, send } from "./clinic";
 

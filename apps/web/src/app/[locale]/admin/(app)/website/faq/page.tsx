@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { LOCALES, type CmsFaq, type FaqInput } from "@dockter/shared";
+import { LOCALES, type CmsFaq, type FaqInput } from "@arya-hms/shared";
 import { useCmsDocument, useSaveItem } from "@/lib/api/cms";
 import { useRuntimeMessage } from "@/lib/use-message";
 import { CollectionEditor } from "@/components/admin/cms/collection-editor";

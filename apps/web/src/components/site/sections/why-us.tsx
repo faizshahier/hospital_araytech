@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import type { PublicMedia } from "@dockter/shared";
+import type { PublicMedia } from "@arya-hms/shared";
 import type { Content } from "@/lib/site";
 import { CmsIcon } from "../icons";
 import { Reveal, Stagger, StaggerItem } from "../motion";

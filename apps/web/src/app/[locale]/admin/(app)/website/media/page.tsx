@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaCloudArrowUp } from "react-icons/fa6";
-import type { CmsMedia } from "@dockter/shared";
+import type { CmsMedia } from "@arya-hms/shared";
 import { ApiError } from "@/lib/api/client";
 import { useDeleteMedia, useMediaLibrary } from "@/lib/api/cms";
 import { useRuntimeMessage } from "@/lib/use-message";

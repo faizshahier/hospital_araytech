@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { PublicMedia } from "@dockter/shared";
+import type { PublicMedia } from "@arya-hms/shared";
 
 interface Props {
   media?: PublicMedia | null;

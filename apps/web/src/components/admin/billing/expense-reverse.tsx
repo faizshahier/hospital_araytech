@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaRotateLeft } from "react-icons/fa6";
-import type { ExpenseView } from "@dockter/shared";
+import type { ExpenseView } from "@arya-hms/shared";
 import { useReverseExpense } from "@/lib/api/billing";
 import { Button, IconButton } from "../ui/button";
 import { Dialog } from "../ui/dialog";

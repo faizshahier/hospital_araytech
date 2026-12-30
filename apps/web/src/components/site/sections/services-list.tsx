@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useLocale } from "next-intl";
 import { useState } from "react";
 import { GoArrowUpRight } from "react-icons/go";
-import { LOCALE_INFO, type Locale, type PublicMedia, type PublicService } from "@dockter/shared";
+import { LOCALE_INFO, type Locale, type PublicMedia, type PublicService } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import type { Content } from "@/lib/site";
 import { Button } from "../button";

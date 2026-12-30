@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { FaBrain } from "react-icons/fa6";
-import type { PublicMedia } from "@dockter/shared";
+import type { PublicMedia } from "@arya-hms/shared";
 import type { Content } from "@/lib/site";
 import { Button } from "../button";
 import { Reveal } from "../motion";

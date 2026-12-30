@@ -4,7 +4,7 @@ import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { ClsService } from "nestjs-cls";
 import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
-import { PERMISSIONS, exportRequestSchema, localeSchema, reportQuerySchema } from "@dockter/shared";
+import { PERMISSIONS, exportRequestSchema, localeSchema, reportQuerySchema } from "@arya-hms/shared";
 import { CurrentUser, RequireAnyPermission } from "../common/decorators";
 import type { AuthUser } from "../auth/auth.types";
 import type { AppClsStore } from "../context/cls";

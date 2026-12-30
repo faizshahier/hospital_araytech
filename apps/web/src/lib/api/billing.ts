@@ -16,7 +16,7 @@ import type {
   PaymentView,
   ReceiptPrintView,
   ServiceView,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { call, send } from "./clinic";
 
 const clean = (q: Record<string, unknown>) => Object.fromEntries(Object.entries(q).filter(([, v]) => v !== "" && v !== undefined && v !== null));

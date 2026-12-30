@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { FaLocationDot, FaPhone, FaRegClock, FaWhatsapp } from "react-icons/fa6";
-import { formatDigits, formatPhone, type Locale, type PublicSite } from "@dockter/shared";
+import { formatDigits, formatPhone, type Locale, type PublicSite } from "@arya-hms/shared";
 import { phoneDigits, type Content } from "@/lib/site";
 import { ClinicMap } from "./clinic-map";
 

@@ -1,5 +1,5 @@
 {
-  "name": "@dockter/db",
+  "name": "@arya-hms/db",
   "version": "0.1.0",
   "private": true,
   "description": "Prisma schema, migrations, SQL views, seed and the clinic-scoped Prisma client.",
@@ -28,7 +28,7 @@
     "studio": "prisma studio"
   },
   "dependencies": {
-    "@dockter/shared": "workspace:*",
+    "@arya-hms/shared": "workspace:*",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1"
   },

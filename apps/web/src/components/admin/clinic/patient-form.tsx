@@ -14,7 +14,7 @@ import {
   type CreatePatientInput,
   type Locale,
   type PatientProfile,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { useDoctors } from "@/lib/api/clinic";
 import { useSpecialties } from "@/lib/api/doctors";
 import { isoToCal } from "@/lib/calendar";

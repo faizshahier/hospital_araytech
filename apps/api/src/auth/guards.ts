@@ -2,7 +2,7 @@ import { Injectable, type CanActivate, type ExecutionContext } from "@nestjs/com
 import { Reflector } from "@nestjs/core";
 import type { Request } from "express";
 import { ClsService } from "nestjs-cls";
-import { hasAllPermissions, hasAnyPermission } from "@dockter/shared";
+import { hasAllPermissions, hasAnyPermission } from "@arya-hms/shared";
 import { AppError } from "../common/app-error";
 import { ANY_PERMISSIONS, IS_PUBLIC, REQUIRED_PERMISSIONS } from "../common/decorators";
 import type { AppClsStore } from "../context/cls";

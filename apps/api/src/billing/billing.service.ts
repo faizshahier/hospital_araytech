@@ -18,7 +18,7 @@ import {
   type PaymentMethodView,
   type PaymentView,
   type ReceiptPrintView,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import {
   balanceQuerySchema,
   billingSummaryQuerySchema,
@@ -30,8 +30,8 @@ import {
   ledgerQuerySchema,
   paymentListQuerySchema,
   refundSchema,
-} from "@dockter/shared";
-import { Prisma, nextDocumentNumber } from "@dockter/db";
+} from "@arya-hms/shared";
+import { Prisma, nextDocumentNumber } from "@arya-hms/db";
 import { z } from "zod";
 import { AppError } from "../common/app-error";
 import { Page, skipTake } from "../common/page";

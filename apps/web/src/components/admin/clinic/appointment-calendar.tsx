@@ -12,7 +12,7 @@ import {
   type AppointmentView,
   type DoctorView,
   type Locale,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { useMe } from "@/lib/api/auth";
 import { useAppointments, useDoctors, useReschedule } from "@/lib/api/clinic";
 import { isoToCal } from "@/lib/calendar";

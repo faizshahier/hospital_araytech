@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { FaPlus, FaTrashCan } from "react-icons/fa6";
-import { LOCALE_INFO, type Locale, type PerLocale } from "@dockter/shared";
+import { LOCALE_INFO, type Locale, type PerLocale } from "@arya-hms/shared";
 import { Button, IconButton } from "../ui/button";
 import { inputClass } from "../ui/field";
 import { EDIT_ORDER, LocaleFields } from "../ui/locale-fields";

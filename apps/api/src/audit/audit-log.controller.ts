@@ -1,8 +1,8 @@
 import { Controller, Get, Query } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { createZodDto } from "nestjs-zod";
-import { PERMISSIONS, auditQuerySchema, fromZonedWallTime, type AuditRow } from "@dockter/shared";
-import type { Prisma } from "@dockter/db";
+import { PERMISSIONS, auditQuerySchema, fromZonedWallTime, type AuditRow } from "@arya-hms/shared";
+import type { Prisma } from "@arya-hms/db";
 import { CurrentUser, RequirePermissions } from "../common/decorators";
 import { Page } from "../common/page";
 import type { AuthUser } from "../auth/auth.types";

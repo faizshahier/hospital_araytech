@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaPen, FaPlus, FaTrashCan } from "react-icons/fa6";
-import { formatDigits, type Locale, type SpecialtyView } from "@dockter/shared";
+import { formatDigits, type Locale, type SpecialtyView } from "@arya-hms/shared";
 import { useMe } from "@/lib/api/auth";
 import { useDeleteSpecialty, useSaveSpecialty, useSpecialties } from "@/lib/api/doctors";
 import { digitsFor, localText } from "@/lib/format";

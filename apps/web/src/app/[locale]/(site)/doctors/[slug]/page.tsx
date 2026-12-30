@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { formatDigits, type Locale } from "@dockter/shared";
+import { formatDigits, type Locale } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/site/button";
 import { JsonLd } from "@/components/site/json-ld";

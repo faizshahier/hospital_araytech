@@ -1,4 +1,4 @@
-import type { Locale } from "@dockter/shared";
+import type { Locale } from "@arya-hms/shared";
 import { setRequestLocale } from "next-intl/server";
 import { DashboardHome } from "./dashboard-home";
 

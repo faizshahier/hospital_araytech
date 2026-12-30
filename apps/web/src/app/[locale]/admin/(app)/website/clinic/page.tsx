@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { LOCALES, type OpeningDay, type SiteSettingKey } from "@dockter/shared";
+import { LOCALES, type OpeningDay, type SiteSettingKey } from "@arya-hms/shared";
 import { ApiError } from "@/lib/api/client";
 import { useCmsDocument, useSaveSetting } from "@/lib/api/cms";
 import { useRuntimeMessage } from "@/lib/use-message";

@@ -2,7 +2,7 @@
  * Display helpers for the clinic screens: dates in Solar Hijri (fa/ps) or Gregorian (en), times in Kabul,
  * digits as the user prefers. Values from the API are UTC ISO strings.
  */
-import { LOCALE_INFO, SOLAR_MONTHS, formatDigits, fromZonedWallTime, toZonedWallTime, type DigitStyle, type Locale } from "@dockter/shared";
+import { LOCALE_INFO, SOLAR_MONTHS, formatDigits, fromZonedWallTime, toZonedWallTime, type DigitStyle, type Locale } from "@arya-hms/shared";
 import { isoToCal } from "./calendar";
 
 const MONTHS: Record<Locale, readonly string[]> = {

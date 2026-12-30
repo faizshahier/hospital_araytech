@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Fragment } from "react";
-import { LOCALE_INFO, type Locale, type PublicPage, type PublicSection, type PublicSite } from "@dockter/shared";
+import { LOCALE_INFO, type Locale, type PublicPage, type PublicSection, type PublicSite } from "@arya-hms/shared";
 import { getDoctors, type Content } from "@/lib/site";
 import { AboutIntro } from "./sections/about-intro";
 import { Booking } from "./sections/booking";

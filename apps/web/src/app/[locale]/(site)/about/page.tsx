@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
-import type { Locale } from "@dockter/shared";
+import type { Locale } from "@arya-hms/shared";
 import { RenderSections } from "@/components/site/render-sections";
 import { getSite } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";

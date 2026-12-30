@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaArrowUpRightFromSquare, FaPrint } from "react-icons/fa6";
-import { PERMISSIONS, type Locale } from "@dockter/shared";
+import { PERMISSIONS, type Locale } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { useMe } from "@/lib/api/auth";
 import { useAddNote, useMedicalHistory } from "@/lib/api/medical";
@@ -15,8 +15,10 @@ import { FieldError, Label, Textarea } from "../ui/field";
 import { EmptyState, ErrorState, LoadingBlock } from "../ui/states";
 import { useToast } from "../ui/toast";
 import { useFieldErrors } from "../clinic/use-field-errors";
-import { PrescriptionLines } from "./prescription-editor";
-import { RecordView, RecordsCard } from "./record-editor";
+import { PrescriptionLines } from "./prescription-lines";
+import { RecordsCard } from "./record-editor";
+import { RecordView } from "./record-view";
+import { RevisionsButton } from "./revisions-dialog";
 import { VitalsLine } from "./vitals";
 
 function Notes({ patientId, notes, canCreate }: { patientId: string; notes: { id: string; body: string; createdAt: string; author: string | null }[]; canCreate: boolean }) {
@@ -104,6 +106,9 @@ export function MedicalHistory({ patientId }: { patientId: string }) {
 
   return (
     <div className="space-y-5">
+      <div className="flex justify-end">
+        <RevisionsButton patientId={patientId} unit={h.temperatureUnit} />
+      </div>
       {!h.visits.length ? (
         <Card>
           <EmptyState title={tp("noVisits")} text={tp("noVisitsText")} />

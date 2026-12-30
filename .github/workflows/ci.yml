@@ -18,12 +18,12 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: dockter
-          POSTGRES_PASSWORD: dockter
-          POSTGRES_DB: dockter_test
+          POSTGRES_USER: hospital
+          POSTGRES_PASSWORD: hospital
+          POSTGRES_DB: hospital_test
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U dockter -d dockter_test"
+          --health-cmd "pg_isready -U hospital -d hospital_test"
           --health-interval 5s --health-timeout 5s --health-retries 10
       redis:
         image: redis:7-alpine
@@ -32,8 +32,8 @@ jobs:
 
     env:
       NODE_ENV: test
-      DATABASE_URL: postgresql://dockter:dockter@localhost:5432/dockter_test
-      TEST_DATABASE_URL: postgresql://dockter:dockter@localhost:5432/dockter_test
+      DATABASE_URL: postgresql://hospital:hospital@localhost:5432/hospital_test
+      TEST_DATABASE_URL: postgresql://hospital:hospital@localhost:5432/hospital_test
       REDIS_URL: redis://localhost:6379
       WEB_ORIGIN: http://localhost:3000
       JWT_ACCESS_SECRET: ci-access-secret-0123456789-0123456789

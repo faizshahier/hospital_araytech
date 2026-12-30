@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { FaChevronLeft, FaChevronRight, FaFileInvoice, FaHandHoldingDollar, FaPen, FaPlus } from "react-icons/fa6";
-import { addMoney, formatDigits, type Locale, type PageMeta } from "@dockter/shared";
+import { addMoney, formatDigits, type Locale, type PageMeta } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { useMe } from "@/lib/api/auth";
 import {

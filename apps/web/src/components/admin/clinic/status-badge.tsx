@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { AppointmentStatus } from "@dockter/shared";
+import type { AppointmentStatus } from "@arya-hms/shared";
 import { Badge } from "../ui/badge";
 
 const TONE: Record<AppointmentStatus, "neutral" | "success" | "warning" | "danger" | "info"> = {

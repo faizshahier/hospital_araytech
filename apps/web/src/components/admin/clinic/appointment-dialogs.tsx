@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaCalendarCheck, FaCheck, FaDoorOpen, FaUserXmark, FaXmark } from "react-icons/fa6";
-import { PERMISSIONS, STATUS_TRANSITIONS, formatDigits, type AppointmentView, type Locale, type PatientSummary } from "@dockter/shared";
+import { PERMISSIONS, STATUS_TRANSITIONS, formatDigits, type AppointmentView, type Locale, type PatientSummary } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { useMe } from "@/lib/api/auth";
 import { useChangeStatus, useCreateAppointment, useDoctors, useReschedule } from "@/lib/api/clinic";

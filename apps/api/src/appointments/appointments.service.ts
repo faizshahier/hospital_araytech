@@ -8,10 +8,10 @@ import {
   type AppointmentView,
   type DoctorView,
   type SlotView,
-} from "@dockter/shared";
-import { nextDocumentNumber, type Prisma } from "@dockter/db";
+} from "@arya-hms/shared";
+import { nextDocumentNumber, type Prisma } from "@arya-hms/db";
 import { z } from "zod";
-import { changeStatusSchema, createAppointmentSchema, rescheduleAppointmentSchema, timeOffSchema, weeklyScheduleSchema } from "@dockter/shared";
+import { changeStatusSchema, createAppointmentSchema, rescheduleAppointmentSchema, timeOffSchema, weeklyScheduleSchema } from "@arya-hms/shared";
 import { AppError } from "../common/app-error";
 import { ActivityService } from "../audit/activity.service";
 import type { AuthUser } from "../auth/auth.types";

@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import type { NotificationType, NotificationView } from "@dockter/shared";
+import type { NotificationType, NotificationView } from "@arya-hms/shared";
 import type { AuthUser } from "../auth/auth.types";
 import { PrismaService } from "../prisma/prisma.service";
 

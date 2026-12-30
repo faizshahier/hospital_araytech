@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { FaDownload, FaFileExcel, FaFilePdf } from "react-icons/fa6";
-import { LOCALE_INFO, REPORT_TYPES, canRunReport, type Locale, type ReportType } from "@dockter/shared";
+import { LOCALE_INFO, REPORT_TYPES, canRunReport, type Locale, type ReportType } from "@arya-hms/shared";
 import { useMe } from "@/lib/api/auth";
 import { downloadExport, useExports, useReport, useRequestExport } from "@/lib/api/reports";
 import { addDaysIso, calToIso, isoToCal, monthLength, shiftMonth, todayIso } from "@/lib/calendar";

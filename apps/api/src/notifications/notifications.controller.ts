@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Post } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { createZodDto } from "nestjs-zod";
-import { markNotificationsSchema } from "@dockter/shared";
+import { markNotificationsSchema } from "@arya-hms/shared";
 import { CurrentUser } from "../common/decorators";
 import { SkipAudit } from "../audit/audit.interceptor";
 import type { AuthUser } from "../auth/auth.types";

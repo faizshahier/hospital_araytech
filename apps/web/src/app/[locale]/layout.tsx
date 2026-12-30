@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { LOCALE_INFO } from "@dockter/shared";
+import { LOCALE_INFO } from "@arya-hms/shared";
 import { routing } from "@/i18n/routing";
 import { Providers } from "@/components/providers";
 import { siteUrl } from "@/lib/site";

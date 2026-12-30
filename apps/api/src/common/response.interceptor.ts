@@ -1,6 +1,6 @@
 import { Injectable, StreamableFile, type CallHandler, type ExecutionContext, type NestInterceptor } from "@nestjs/common";
 import { map, type Observable } from "rxjs";
-import type { ApiSuccess } from "@dockter/shared";
+import type { ApiSuccess } from "@arya-hms/shared";
 import { Page } from "./page";
 
 /** Wraps every successful response in the standard envelope { success: true, data, meta? }. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fromCelsius, medicineLabel, prescriptionItemSchema, toCelsius, vitalsSchema } from "@dockter/shared";
+import { fromCelsius, medicineLabel, prescriptionItemSchema, toCelsius, vitalsSchema } from "@arya-hms/shared";
 
 describe("temperature", () => {
   it("converts between °F and °C with one decimal", () => {

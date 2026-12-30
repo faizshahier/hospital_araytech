@@ -1,6 +1,6 @@
 "use client";
 
-import type { PublicCredential } from "@dockter/shared";
+import type { PublicCredential } from "@arya-hms/shared";
 import type { Content } from "@/lib/site";
 import { Reveal, Stagger, StaggerItem } from "../motion";
 import { Tag } from "../tag";

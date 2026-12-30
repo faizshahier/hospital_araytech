@@ -7,7 +7,7 @@ import {
   changeStatusSchema,
   createAppointmentSchema,
   rescheduleAppointmentSchema,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { CurrentUser, RequireAnyPermission, RequirePermissions } from "../common/decorators";
 import type { AuthUser } from "../auth/auth.types";
 import { AppointmentsService } from "./appointments.service";

@@ -14,8 +14,8 @@ import {
   toZonedWallTime,
   type DashboardView,
   type Locale,
-} from "@dockter/shared";
-import { Prisma } from "@dockter/db";
+} from "@arya-hms/shared";
+import { Prisma } from "@arya-hms/db";
 import type { AuthUser } from "../auth/auth.types";
 import { PatientAccess } from "../patients/patient-access.service";
 import { PrismaService } from "../prisma/prisma.service";

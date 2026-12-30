@@ -3,7 +3,7 @@
 import { motion, type Variants } from "framer-motion";
 import { FaBrain, FaCrown } from "react-icons/fa6";
 import { GoArrowUpRight } from "react-icons/go";
-import type { PublicCredential, PublicMedia } from "@dockter/shared";
+import type { PublicCredential, PublicMedia } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import type { Content } from "@/lib/site";
 import { Badge } from "../badge";

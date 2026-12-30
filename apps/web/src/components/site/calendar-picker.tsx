@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { FaChevronLeft, FaChevronRight, FaRegCalendar } from "react-icons/fa6";
-import { formatDigits, LOCALE_INFO, type Locale } from "@dockter/shared";
+import { formatDigits, LOCALE_INFO, type Locale } from "@arya-hms/shared";
 import { addDaysIso, isoToCal, monthGrid, shiftMonth, todayIso, weekdayOfIso, type CalendarKind } from "@/lib/calendar";
 
 interface Props {

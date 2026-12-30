@@ -23,7 +23,7 @@ import {
   patientContactSchema,
   patientListQuerySchema,
   updatePatientSchema,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { AppError } from "../common/app-error";
 import { CurrentUser, RequireAnyPermission, RequirePermissions } from "../common/decorators";
 import type { AuthUser } from "../auth/auth.types";
@@ -116,7 +116,7 @@ export class PatientsController {
   @RequirePermissions(PERMISSIONS.PATIENTS_UPDATE)
   async removeAllergy(@Param("id", ParseUUIDPipe) id: string, @Param("allergyId", ParseUUIDPipe) allergyId: string, @CurrentUser() user: AuthUser) {
     await this.access.assertPatient(user, id);
-    await this.patients.removeAllergy(id, allergyId);
+    await this.patients.removeAllergy(id, allergyId, user);
     return { deleted: true };
   }
 

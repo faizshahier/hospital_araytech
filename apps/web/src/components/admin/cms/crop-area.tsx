@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
-import type { CropInput } from "@dockter/shared";
+import type { CropInput } from "@arya-hms/shared";
 import { Select } from "../ui/field";
 
 const ASPECTS = { free: undefined, "16:9": 16 / 9, "4:3": 4 / 3, "1:1": 1, "3:4": 3 / 4 } as const;

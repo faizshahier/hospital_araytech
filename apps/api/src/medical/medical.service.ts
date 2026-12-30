@@ -4,12 +4,16 @@ import {
   DOSAGE_FORM,
   dayRange,
   fromZonedWallTime,
+  findInteractions,
+  matchingAllergens,
   toCelsius,
   toZonedWallTime,
+  type CurrentMedicineView,
   type DosageForm,
   type MedicalHistoryView,
   type MedicalNoteView,
   type MedicalRecordView,
+  type MedicalRevisionView,
   type MedicineView,
   type PrescriptionPrintView,
   type PrescriptionView,
@@ -17,7 +21,7 @@ import {
   type VisitDetailView,
   type VisitSummaryView,
   type VitalsView,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import {
   medicalNoteSchema,
   medicalRecordSchema,
@@ -30,8 +34,8 @@ import {
   updateVisitSchema,
   visitListQuerySchema,
   vitalsSchema,
-} from "@dockter/shared";
-import { softDelete, type Prisma } from "@dockter/db";
+} from "@arya-hms/shared";
+import { softDelete, type Prisma } from "@arya-hms/db";
 import { z } from "zod";
 import { AppError } from "../common/app-error";
 import { CryptoService } from "../common/crypto.service";
@@ -41,6 +45,7 @@ import type { AuthUser } from "../auth/auth.types";
 import { mediaUrl } from "../cms/cms-document.service";
 import { ageInYears } from "../patients/patients.service";
 import { PrismaService, type ScopedTx } from "../prisma/prisma.service";
+import { MedicalRevisionService } from "./medical-revision.service";
 
 type Out<T extends z.ZodType> = z.output<T>;
 
@@ -89,6 +94,7 @@ export class MedicalService {
     private readonly activity: ActivityService,
     private readonly audit: AuditService,
     private readonly access: PatientAccess,
+    private readonly revisionLog: MedicalRevisionService,
   ) {}
 
   // ───────────── Presenters ─────────────
@@ -120,6 +126,7 @@ export class MedicalService {
       provisionalDiagnosis: this.crypto.decryptNullable(p.provisionalDiagnosisEnc),
       instructions: p.instructions,
       followUpDate: p.followUpDate ? p.followUpDate.toISOString().slice(0, 10) : null,
+      safetyOverrideReason: this.crypto.decryptNullable(p.safetyOverrideReasonEnc),
       issuedAt: p.issuedAt.toISOString(),
       items: p.items.map((i) => ({
         id: i.id,
@@ -286,6 +293,7 @@ export class MedicalService {
       records: v.medicalRecords.map((r) => this.record(r)),
       prescriptions: v.prescriptions.map((p) => this.prescription(p)),
       allergies,
+      currentMedicines: await this.currentMedicines(v.patientId),
       canWrite: !own || own === v.consultantDoctorId,
     };
   }
@@ -319,10 +327,13 @@ export class MedicalService {
       weightKg: input.weightKg,
       examFindings: input.examFindings,
     };
-    const existing = await this.prisma.db.visitVitals.findUnique({ where: { visitId }, select: { id: true } });
-    const row = existing
-      ? await this.prisma.db.visitVitals.update({ where: { visitId }, data: { ...data, updatedById: actor.id } })
-      : await this.prisma.db.visitVitals.create({ data: { ...data, clinicId: actor.clinicId, visitId, createdById: actor.id } });
+    const { existing, row } = await this.prisma.db.$transaction(async (tx: ScopedTx) => {
+      await this.revisionLog.lock(tx, visitId);
+      const existing = await tx.visitVitals.findUnique({ where: { visitId } });
+      if (!existing) return { existing, row: await tx.visitVitals.create({ data: { ...data, clinicId: actor.clinicId, visitId, createdById: actor.id } }) };
+      await this.revisionLog.keep(tx, actor, { patientId: visit.patientId, entityId: existing.id, action: "update", entityType: "visit_vitals", snapshot: this.vitals(existing)! });
+      return { existing, row: await tx.visitVitals.update({ where: { visitId }, data: { ...data, updatedById: actor.id } }) };
+    });
     await this.audit.record({
       clinicId: actor.clinicId,
       actorId: actor.id,
@@ -358,6 +369,14 @@ export class MedicalService {
         (n): MedicalNoteView => ({ id: n.id, body: this.crypto.decrypt(n.bodyEnc), createdAt: n.createdAt.toISOString(), author: n.createdById ? (authors.get(n.createdById) ?? null) : null }),
       ),
     };
+  }
+
+  /** Earlier versions of what was edited or removed in the patient's file (or of one entry). */
+  async revisions(patientId: string, entityId: string | undefined, actor: AuthUser): Promise<MedicalRevisionView[]> {
+    await this.access.assertPatient(actor, patientId);
+    const rows = await this.revisionLog.list(patientId, entityId);
+    await this.view(actor, "patient_medical_revisions", patientId);
+    return rows;
   }
 
   async addNote(patientId: string, input: Out<typeof medicalNoteSchema>, actor: AuthUser): Promise<MedicalNoteView> {
@@ -435,6 +454,10 @@ export class MedicalService {
     await this.access.assertOwnDoctor(actor, current.doctorId);
     const children = this.childRows(input, actor.clinicId, current.patientId, actor.id);
     const row = await this.prisma.db.$transaction(async (tx: ScopedTx) => {
+      await this.revisionLog.lock(tx, id);
+      const old = await tx.medicalRecord.findUnique({ where: { id }, include: recordInclude });
+      if (!old) throw AppError.notFound(); // removed meanwhile
+      await this.revisionLog.keep(tx, actor, { patientId: old.patientId, entityId: id, action: "update", entityType: "medical_record", snapshot: this.record(old) });
       await tx.diagnosis.deleteMany({ where: { medicalRecordId: id } });
       await tx.treatment.deleteMany({ where: { medicalRecordId: id } });
       await tx.diagnosis.createMany({ data: children.diagnoses.map((d) => ({ ...d, medicalRecordId: id })) });
@@ -457,19 +480,58 @@ export class MedicalService {
     if (!current) throw AppError.notFound();
     await this.access.assertPatient(actor, current.patientId);
     await this.access.assertOwnDoctor(actor, current.doctorId);
-    const count = await softDelete(this.prisma.db as never, "MedicalRecord", { id }, actor.id);
-    if (!count) throw AppError.notFound();
+    await this.prisma.db.$transaction(async (tx: ScopedTx) => {
+      await this.revisionLog.lock(tx, id);
+      const old = await tx.medicalRecord.findUnique({ where: { id }, include: recordInclude });
+      if (!old) throw AppError.notFound();
+      await this.revisionLog.keep(tx, actor, { patientId: old.patientId, entityId: id, action: "delete", entityType: "medical_record", snapshot: this.record(old) });
+      await softDelete(tx as never, "MedicalRecord", { id }, actor.id);
+    });
     await this.audit.record({ clinicId: actor.clinicId, actorId: actor.id, action: "delete", entityType: "medical_record", entityId: id });
     return { id };
   }
 
   // ───────────── Prescriptions ─────────────
 
-  private async checkItems(items: Out<typeof updatePrescriptionSchema>["items"]) {
+  /** Medicines of the patient's prescriptions whose duration has not ended (30 days when no duration was written). */
+  private async currentMedicines(patientId: string, exceptPrescriptionId?: string): Promise<CurrentMedicineView[]> {
+    const DAY = 86_400_000;
+    const now = Date.now();
+    const rows = await this.prisma.db.prescriptionItem.findMany({
+      where: { prescription: { patientId, issuedAt: { gte: new Date(now - 366 * DAY) }, id: { not: exceptPrescriptionId } } },
+      select: { prescriptionId: true, durationValue: true, durationUnit: true, prescription: { select: { issuedAt: true } }, medicine: { select: { dosageForm: true, name: true, genericName: true } } },
+    });
+    return rows
+      .filter((r) => {
+        const days = r.durationValue && r.durationUnit ? r.durationValue * { days: 1, weeks: 7, months: 30 }[r.durationUnit] : 30;
+        return r.prescription.issuedAt.getTime() + days * DAY > now;
+      })
+      .map((r) => ({ prescriptionId: r.prescriptionId, ...r.medicine }));
+  }
+
+  /**
+   * Every line needs an active catalog medicine. A line that matches a recorded allergy or a known serious interaction
+   * (with another line or a medicine the patient still takes) is refused until the doctor
+   * writes why it is prescribed anyway. Returns the reason to store: null when nothing matches.
+   */
+  private async checkItems(patientId: string, prescriptionId: string | undefined, { items, safetyOverrideReason }: Out<typeof updatePrescriptionSchema>): Promise<string | null> {
     const ids = [...new Set(items.map((i) => i.medicineId))];
-    const found = new Set((await this.prisma.db.medicine.findMany({ where: { id: { in: ids }, isActive: true }, select: { id: true } })).map((m) => m.id));
+    const found = new Map(
+      (await this.prisma.db.medicine.findMany({ where: { id: { in: ids }, isActive: true }, select: { id: true, dosageForm: true, name: true, genericName: true } })).map((m) => [m.id, m]),
+    );
     const missing = items.flatMap((i, n) => (found.has(i.medicineId) ? [] : [{ path: `items.${n}.medicineId`, message: "validation.medicine_required" }]));
     if (missing.length) throw AppError.validation(missing);
+    const allergens = (await this.prisma.db.patientAllergy.findMany({ where: { patientId }, select: { allergen: true } })).map((a) => a.allergen);
+    const current = await this.currentMedicines(patientId, prescriptionId);
+    const conflicts = items.flatMap((i, n) => {
+      const medicine = found.get(i.medicineId)!;
+      const others = [...items.filter((_, m) => m !== n).map((x) => found.get(x.medicineId)!), ...current];
+      const message = matchingAllergens(medicine, allergens).length ? "validation.allergy_conflict" : findInteractions(medicine, others).length ? "validation.interaction_conflict" : null;
+      return message ? [{ path: `items.${n}.medicineId`, message }] : [];
+    });
+    if (!conflicts.length) return null;
+    if (!safetyOverrideReason) throw AppError.validation([...conflicts, { path: "safetyOverrideReason", message: "validation.safety_reason_required" }]);
+    return safetyOverrideReason;
   }
 
   private checkFollowUp(date: string | null) {
@@ -496,7 +558,7 @@ export class MedicalService {
     await this.access.assertPatient(actor, visit.patientId);
     await this.access.assertOwnDoctor(actor, visit.consultantDoctorId);
     this.checkFollowUp(input.followUpDate);
-    await this.checkItems(input.items);
+    const safetyReason = await this.checkItems(visit.patientId, undefined, input);
     const doctorId = await this.writingDoctor(actor, visit.consultantDoctorId);
     const row = await this.prisma.db.prescription.create({
       data: {
@@ -505,6 +567,7 @@ export class MedicalService {
         doctorId,
         chiefComplaints: input.chiefComplaints,
         provisionalDiagnosisEnc: this.crypto.encryptNullable(input.provisionalDiagnosis),
+        safetyOverrideReasonEnc: this.crypto.encryptNullable(safetyReason),
         instructions: input.instructions,
         followUpDate: input.followUpDate ? dateOnly(input.followUpDate) : null,
         createdById: actor.id,
@@ -512,7 +575,7 @@ export class MedicalService {
       } as Prisma.PrescriptionUncheckedCreateInput,
       include: prescriptionInclude,
     });
-    await this.audit.record({ clinicId: actor.clinicId, actorId: actor.id, action: "create", entityType: "prescription", entityId: row.id, after: { visitId: visit.id, items: input.items.length } });
+    await this.audit.record({ clinicId: actor.clinicId, actorId: actor.id, action: "create", entityType: "prescription", entityId: row.id, after: { visitId: visit.id, items: input.items.length, safetyOverride: safetyReason !== null } });
     return this.prescription(row);
   }
 
@@ -524,8 +587,11 @@ export class MedicalService {
     // An unchanged follow-up date that has since passed may stay; a new one must not be in the past.
     const unchanged = input.followUpDate && current.followUpDate?.toISOString().slice(0, 10) === input.followUpDate;
     if (!unchanged) this.checkFollowUp(input.followUpDate);
-    await this.checkItems(input.items);
+    const safetyReason = await this.checkItems(current.patientId, id, input);
     const row = await this.prisma.db.$transaction(async (tx: ScopedTx) => {
+      await this.revisionLog.lock(tx, id);
+      const old = await tx.prescription.findUniqueOrThrow({ where: { id }, include: prescriptionInclude });
+      await this.revisionLog.keep(tx, actor, { patientId: old.patientId, entityId: id, action: "update", entityType: "prescription", snapshot: this.prescription(old) });
       await tx.prescriptionItem.deleteMany({ where: { prescriptionId: id } });
       await tx.prescriptionItem.createMany({ data: this.itemRows(input.items, actor.clinicId).map((i) => ({ ...i, prescriptionId: id })) });
       return tx.prescription.update({
@@ -533,6 +599,7 @@ export class MedicalService {
         data: {
           chiefComplaints: input.chiefComplaints,
           provisionalDiagnosisEnc: this.crypto.encryptNullable(input.provisionalDiagnosis),
+          safetyOverrideReasonEnc: this.crypto.encryptNullable(safetyReason),
           instructions: input.instructions,
           followUpDate: input.followUpDate ? dateOnly(input.followUpDate) : null,
           updatedById: actor.id,
@@ -546,7 +613,7 @@ export class MedicalService {
       action: "update",
       entityType: "prescription",
       entityId: id,
-      after: { fields: ["chiefComplaints", "provisionalDiagnosis", "instructions", "followUpDate", "items"], items: input.items.length },
+      after: { fields: ["chiefComplaints", "provisionalDiagnosis", "instructions", "followUpDate", "items"], items: input.items.length, safetyOverride: safetyReason !== null },
     });
     return this.prescription(row);
   }

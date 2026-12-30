@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { FaArrowDown, FaArrowUp, FaArrowUpRightFromSquare, FaChevronDown } from "react-icons/fa6";
-import { LOCALES, type CmsPage, type CmsSection, type UpdateSeoInput } from "@dockter/shared";
+import { LOCALES, type CmsPage, type CmsSection, type UpdateSeoInput } from "@arya-hms/shared";
 import { useCmsDocument, useReorderSections, useSaveSection, useSaveSeo } from "@/lib/api/cms";
 import { useRuntimeMessage } from "@/lib/use-message";
 import { ContentEditor, type Translations } from "@/components/admin/cms/content-editor";

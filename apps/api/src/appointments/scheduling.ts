@@ -2,7 +2,7 @@
  * Pure scheduling rules (no database): Kabul wall-clock positions of instants, schedule blocks, free slots.
  * Kept separate so they are unit-tested directly.
  */
-import { fromZonedWallTime, toZonedWallTime } from "@dockter/shared";
+import { fromZonedWallTime, toZonedWallTime } from "@arya-hms/shared";
 
 export interface ScheduleBlock {
   weekday: number; // 0 = Sunday … 6 = Saturday

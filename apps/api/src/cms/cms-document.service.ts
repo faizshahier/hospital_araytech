@@ -12,7 +12,7 @@ import {
   type PublicMedia,
   type PublicPage,
   type PublicSite,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { env } from "../config/env";
 import { PrismaService } from "../prisma/prisma.service";
 

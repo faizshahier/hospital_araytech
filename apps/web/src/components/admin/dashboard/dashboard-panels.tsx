@@ -16,7 +16,7 @@ import {
   FaStethoscope,
   FaWallet,
 } from "react-icons/fa6";
-import { formatDigits, formatMoney, type Locale } from "@dockter/shared";
+import { formatDigits, formatMoney, type Locale } from "@arya-hms/shared";
 import { Link } from "@/i18n/navigation";
 import { useMe } from "@/lib/api/auth";
 import { useDashboard } from "@/lib/api/reports";

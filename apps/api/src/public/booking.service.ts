@@ -8,8 +8,8 @@ import {
   toZonedWallTime,
   type AppointmentRequestCreated,
   type AppointmentRequestData,
-} from "@dockter/shared";
-import { nextDocumentNumber, type Prisma } from "@dockter/db";
+} from "@arya-hms/shared";
+import { nextDocumentNumber, type Prisma } from "@arya-hms/db";
 import { AppError } from "../common/app-error";
 import { env } from "../config/env";
 import { PrismaService } from "../prisma/prisma.service";

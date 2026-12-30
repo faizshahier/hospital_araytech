@@ -4,7 +4,7 @@
  * cookies are first-party. On a 401 the client refreshes the session once and retries the request.
  */
 import createClient from "openapi-fetch";
-import type { ApiFailure, ApiSuccess } from "@dockter/shared";
+import type { ApiFailure, ApiSuccess } from "@arya-hms/shared";
 import type { paths } from "./schema";
 
 export class ApiError extends Error {
@@ -42,7 +42,7 @@ async function fetchWithRefresh(request: Request): Promise<Response> {
 }
 
 export const api = createClient<paths>({
-  baseUrl: typeof window === "undefined" ? (process.env.API_URL ?? "http://localhost:4000") : "",
+  baseUrl: typeof window === "undefined" ? (process.env.API_URL ?? "http://localhost:4200") : "",
   credentials: "include",
   fetch: fetchWithRefresh,
 });

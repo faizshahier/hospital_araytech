@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { PERMISSIONS } from "@dockter/shared";
+import { PERMISSIONS } from "@arya-hms/shared";
 import { useMe } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { useUpdatePatient } from "@/lib/api/clinic";

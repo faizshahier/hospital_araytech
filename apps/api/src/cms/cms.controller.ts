@@ -32,7 +32,7 @@ import {
   updateSectionSchema,
   updateSeoSchema,
   type SiteSettingKey,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { AppError } from "../common/app-error";
 import { CurrentUser, RequirePermissions } from "../common/decorators";
 import type { AuthUser } from "../auth/auth.types";

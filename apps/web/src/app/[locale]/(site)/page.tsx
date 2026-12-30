@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import type { Locale } from "@dockter/shared";
+import type { Locale } from "@arya-hms/shared";
 import { JsonLd } from "@/components/site/json-ld";
 import { RenderSections } from "@/components/site/render-sections";
 import { Faq, faqJsonLd } from "@/components/site/sections/faq";

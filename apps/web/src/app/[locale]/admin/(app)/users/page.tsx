@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { FaKey, FaPen, FaPlus, FaTrashCan, FaUserPlus } from "react-icons/fa6";
-import { LOCALES, LOCALE_INFO, PERMISSIONS, type Locale, type PageMeta } from "@dockter/shared";
+import { LOCALES, LOCALE_INFO, PERMISSIONS, type Locale, type PageMeta } from "@arya-hms/shared";
 import { useMe } from "@/lib/api/auth";
 import { useDeleteRole, useDeleteUser, usePermissionCatalog, useResetPassword, useRoles, useSaveRole, useSaveUser, useUsers, type RoleRow, type UserRow } from "@/lib/api/admin";
 import { useRuntimeMessage } from "@/lib/use-message";

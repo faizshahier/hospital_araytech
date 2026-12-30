@@ -1,4 +1,4 @@
-import type { PublicFaq } from "@dockter/shared";
+import type { PublicFaq } from "@arya-hms/shared";
 import { Tag } from "../tag";
 
 /**

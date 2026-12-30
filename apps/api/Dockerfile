@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# API image (NestJS) built from the monorepo root:  docker build -f apps/api/Dockerfile -t dockter-api .
+# API image (NestJS) built from the monorepo root:  docker build -f apps/api/Dockerfile -t arya-hms-api .
 # Targets: "runtime" (the API, default) and "migrate" (one-off: prisma migrate deploy / seed).
 
 FROM node:24-bookworm-slim AS base
@@ -11,11 +11,11 @@ FROM base AS build
 COPY . .
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 # prisma generate reads DATABASE_URL from prisma.config.ts but never connects: a placeholder is enough here.
-RUN pnpm --filter @dockter/shared build \
- && DATABASE_URL=postgresql://build:build@localhost:5432/build pnpm --filter @dockter/db build \
- && pnpm --filter @dockter/api build
+RUN pnpm --filter @arya-hms/shared build \
+ && DATABASE_URL=postgresql://build:build@localhost:5432/build pnpm --filter @arya-hms/db build \
+ && pnpm --filter @arya-hms/api build
 # A self-contained copy of the API with production dependencies only (workspace packages included).
-RUN pnpm --filter @dockter/api deploy --prod --legacy /out
+RUN pnpm --filter @arya-hms/api deploy --prod --legacy /out
 
 # Runs migrations as a deploy step — never automatically from the app (Part E).
 FROM build AS migrate

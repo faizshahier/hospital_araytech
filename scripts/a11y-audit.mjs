@@ -3,7 +3,7 @@
  * Accessibility audit (WCAG 2.1 A/AA rules of axe-core) of the public site and every admin screen, in Dari, Pashto
  * and English, in light and dark mode. Runs against a running web app (dev or production build):
  *
- *   A11Y_BASE_URL=http://localhost:3000 A11Y_EMAIL=admin@dockter.local SEED_USER_PASSWORD=… pnpm a11y
+ *   A11Y_BASE_URL=http://localhost:3200 A11Y_EMAIL=admin@arya-hms.local SEED_USER_PASSWORD=… pnpm a11y
  *
  * Exits with code 1 when any serious or critical violation is found. CHROME_PATH picks the browser (auto-detected).
  */
@@ -13,8 +13,8 @@ import puppeteer from "puppeteer-core";
 
 const require = createRequire(import.meta.url);
 const AXE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
-const BASE = (process.env.A11Y_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-const EMAIL = process.env.A11Y_EMAIL ?? "admin@dockter.local";
+const BASE = (process.env.A11Y_BASE_URL ?? "http://localhost:3200").replace(/\/$/, "");
+const EMAIL = process.env.A11Y_EMAIL ?? "admin@arya-hms.local";
 const PASSWORD = process.env.SEED_USER_PASSWORD;
 const LOCALES = (process.env.A11Y_LOCALES ?? "fa,ps,en").split(",");
 const SCHEMES = (process.env.A11Y_SCHEMES ?? "light,dark").split(",");

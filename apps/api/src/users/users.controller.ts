@@ -7,7 +7,7 @@ import {
   createUserSchema,
   paginationQuerySchema,
   updateUserSchema,
-} from "@dockter/shared";
+} from "@arya-hms/shared";
 import { CurrentUser, RequirePermissions } from "../common/decorators";
 import type { AuthUser } from "../auth/auth.types";
 import { UsersService } from "./users.service";

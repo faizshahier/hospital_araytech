@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canTransition } from "@dockter/shared";
+import { canTransition } from "@arya-hms/shared";
 import { daySlots, findBlock, kabulPosition, overlaps, type ScheduleBlock } from "../../src/appointments/scheduling";
 import { ageInYears, sniffDocumentType } from "../../src/patients/patients.service";
 

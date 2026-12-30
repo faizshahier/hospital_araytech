@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
-import { OWN_PATIENT_APPOINTMENT_STATUSES, PERMISSIONS } from "@dockter/shared";
-import type { Prisma } from "@dockter/db";
+import { OWN_PATIENT_APPOINTMENT_STATUSES, PERMISSIONS } from "@arya-hms/shared";
+import type { Prisma } from "@arya-hms/db";
 import { AppError } from "../common/app-error";
 import type { AuthUser } from "../auth/auth.types";
 import { PrismaService } from "../prisma/prisma.service";

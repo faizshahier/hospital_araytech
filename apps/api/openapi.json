@@ -8497,6 +8497,94 @@
         ]
       }
     },
+    "/api/v1/patients/{id}/medical-revisions": {
+      "get": {
+        "operationId": "MedicalRecordsController_revisions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Validation failed — error.details lists { path, message } per field (message is a translation key).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in or session expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but a required permission is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests — slow down.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Earlier versions of edited or removed records, prescriptions, vitals and allergies, newest first (at most 200). Viewing is audited.",
+        "tags": [
+          "medical"
+        ],
+        "x-permissions": {
+          "all": [
+            "medical.read"
+          ]
+        },
+        "description": "Requires: medical.read.",
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/patients/{id}/medical-notes": {
       "post": {
         "operationId": "MedicalRecordsController_addNote",
@@ -8740,7 +8828,7 @@
             "medical.update"
           ]
         },
-        "summary": "Edit a clinical record (diagnoses and treatments are replaced).",
+        "summary": "Edit a clinical record (diagnoses and treatments are replaced; the previous version is kept).",
         "description": "Requires: medical.update.",
         "security": [
           {
@@ -8816,7 +8904,7 @@
             "medical.delete"
           ]
         },
-        "summary": "Soft-delete a clinical record.",
+        "summary": "Soft-delete a clinical record (it stays in the change history).",
         "description": "Requires: medical.delete.",
         "security": [
           {
@@ -8887,7 +8975,7 @@
             }
           }
         },
-        "summary": "Write a prescription for a visit. Every line needs a catalog medicine, frequency and route.",
+        "summary": "Write a prescription for a visit. Every line needs a catalog medicine, frequency and route; a line matching a recorded allergy or a known interaction needs safetyOverrideReason.",
         "tags": [
           "medical"
         ],
@@ -8983,7 +9071,7 @@
             "medical.update"
           ]
         },
-        "summary": "Edit a prescription (lines are replaced; each needs frequency and route).",
+        "summary": "Edit a prescription (lines are replaced; the previous version is kept). A line matching a recorded allergy or a known interaction needs safetyOverrideReason.",
         "description": "Requires: medical.update.",
         "security": [
           {
@@ -12182,7 +12270,7 @@
     }
   },
   "info": {
-    "title": "Dockter Clinic API",
+    "title": "Arya Tech HMS API",
     "description": "REST API for the website CMS and clinic management system. Responses use { success, data, meta }; errors use { success: false, error: { code, message, details } } where message is a translation key.",
     "version": "1.0.0",
     "contact": {}
@@ -14530,6 +14618,11 @@
             "type": "string",
             "nullable": true
           },
+          "safetyOverrideReason": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
           "items": {
             "maxItems": 30,
             "type": "array",
@@ -14616,6 +14709,7 @@
           "provisionalDiagnosis",
           "instructions",
           "followUpDate",
+          "safetyOverrideReason",
           "items"
         ]
       },
@@ -14639,6 +14733,11 @@
           },
           "followUpDate": {
             "type": "string",
+            "nullable": true
+          },
+          "safetyOverrideReason": {
+            "type": "string",
+            "maxLength": 500,
             "nullable": true
           },
           "items": {
@@ -14726,6 +14825,7 @@
           "provisionalDiagnosis",
           "instructions",
           "followUpDate",
+          "safetyOverrideReason",
           "items"
         ]
       },

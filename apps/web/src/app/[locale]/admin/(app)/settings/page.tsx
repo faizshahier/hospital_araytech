@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { PERMISSIONS, type ClinicSettingsView, type Locale, type PageMeta } from "@dockter/shared";
+import { PERMISSIONS, type ClinicSettingsView, type Locale, type PageMeta } from "@arya-hms/shared";
 import { useMe } from "@/lib/api/auth";
 import { useAudit, useClinicSettings, useSaveClinicSettings } from "@/lib/api/admin";
 import { dateTimeLabel, digitsFor } from "@/lib/format";

@@ -5,7 +5,7 @@
  * - dates are shown in Solar Hijri for fa/ps and Gregorian for en.
  */
 import type { DigitStyle } from "../enums";
-import type { Locale } from "../locales";
+import { LOCALE_INFO, calendarFor, getCalendarPreference, type CalendarKind, type CalendarPref, type Locale } from "../locales";
 import { formatDigits, numberingSystem, toLatinDigits } from "./digits";
 import { gregorianToJalali, isValidJalaliDate, jalaliMonthLength, jalaliToGregorian } from "./jalali";
 
@@ -124,23 +124,50 @@ export interface FormatDateOptions {
   /** "long" writes the month name; "short" is numeric (1403/01/15). */
   style?: "short" | "long";
   timeZone?: string;
+  /** Calendar preference (clinic setting). Defaults to the active preference — see `setCalendarPreference`. */
+  calendar?: CalendarPref;
 }
 
 /**
  * Afghan Solar Hijri month names (Hamal … Hut). Built in rather than taken from the browser: browsers ship
  * no Pashto names for this calendar (Chrome writes "Azar 13, 1405 AP"), and Node's data adds an "AP" era.
  */
-export const SOLAR_MONTHS: Record<"fa" | "ps", readonly string[]> = {
+export const SOLAR_MONTHS: Record<Locale, readonly string[]> = {
   fa: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
   ps: ["وری", "غویی", "غبرګولی", "چنګاښ", "زمری", "وږی", "تله", "لړم", "لیندۍ", "مرغومی", "سلواغه", "کب"],
+  en: ["Hamal", "Sawr", "Jawza", "Saratan", "Asad", "Sunbula", "Mizan", "Aqrab", "Qaws", "Jadi", "Dalw", "Hut"],
 };
+
+/** Gregorian month names as written in Afghanistan, for Dari/Pashto screens set to the Gregorian calendar. */
+export const GREGORIAN_MONTHS: Record<Locale, readonly string[]> = {
+  fa: ["جنوری", "فبروری", "مارچ", "اپریل", "می", "جون", "جولای", "اگست", "سپتمبر", "اکتوبر", "نومبر", "دسمبر"],
+  ps: ["جنوري", "فبروري", "مارچ", "اپریل", "می", "جون", "جولای", "اګست", "سپتمبر", "اکتوبر", "نومبر", "دسمبر"],
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+};
+
+/** Month names for a language in a calendar. */
+export function monthNames(locale: Locale, kind: CalendarKind): readonly string[] {
+  return kind === "persian" ? SOLAR_MONTHS[locale] : GREGORIAN_MONTHS[locale];
+}
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
-/** Format an instant for display: Solar Hijri in fa/ps, Gregorian in en, always in Kabul time. */
+/**
+ * Format an instant for display, always in Kabul time. The calendar follows the clinic setting: by default
+ * Solar Hijri in fa/ps and Gregorian in en; "solar_hijri" or "gregorian" use one calendar in every language.
+ */
 export function formatDate(date: Date, locale: Locale, opts: FormatDateOptions = {}): string {
   const digits = opts.digits ?? (locale === "en" ? "latin" : "persian");
   const timeZone = opts.timeZone ?? CLINIC_TIME_ZONE;
+  const kind = calendarFor(locale, opts.calendar ?? getCalendarPreference());
+  if (kind !== LOCALE_INFO[locale].calendar) {
+    // Calendar chosen against the language's usual one: "13 Qaws 1405" in English, "13 دسمبر 2026" in Dari.
+    const w = toZonedWallTime(date, timeZone);
+    const c = kind === "persian" ? (({ jy, jm, jd }) => ({ y: jy, m: jm, d: jd }))(gregorianToJalali(w.year, w.month, w.day)) : { y: w.year, m: w.month, d: w.day };
+    const day = opts.style === "long" ? `${c.d} ${monthNames(locale, kind)[c.m - 1]} ${c.y}` : `${c.y}/${pad2(c.m)}/${pad2(c.d)}`;
+    const text = opts.withTime ? `${day}${locale === "en" ? "," : "،"} ${pad2(w.hour)}:${pad2(w.minute)}` : day;
+    return formatDigits(text, digits);
+  }
   if (locale === "en") {
     return new Intl.DateTimeFormat("en-GB", {
       timeZone,
@@ -161,7 +188,19 @@ export function formatDate(date: Date, locale: Locale, opts: FormatDateOptions =
 }
 
 /** "قوس 1405" / "لیندۍ 1405" / "December 2026": the month an instant falls in, in Kabul. */
-export function formatMonthYear(date: Date, locale: Locale, digits: DigitStyle = locale === "en" ? "latin" : "persian", timeZone: string = CLINIC_TIME_ZONE): string {
+export function formatMonthYear(
+  date: Date,
+  locale: Locale,
+  digits: DigitStyle = locale === "en" ? "latin" : "persian",
+  timeZone: string = CLINIC_TIME_ZONE,
+  calendar: CalendarPref = getCalendarPreference(),
+): string {
+  const kind = calendarFor(locale, calendar);
+  if (kind !== LOCALE_INFO[locale].calendar) {
+    const w = toZonedWallTime(date, timeZone);
+    const c = kind === "persian" ? toJalaliInZone(date, timeZone) : { jy: w.year, jm: w.month };
+    return formatDigits(`${monthNames(locale, kind)[c.jm - 1]} ${c.jy}`, digits);
+  }
   if (locale === "en") {
     return new Intl.DateTimeFormat("en-GB", { timeZone, calendar: "gregory", numberingSystem: numberingSystem(digits), month: "long", year: "numeric" }).format(date);
   }

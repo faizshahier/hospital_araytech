@@ -1,4 +1,4 @@
-import { LOCALE_INFO, PERMISSIONS, formatDate, formatDigits, type DigitStyle, type Locale } from "@dockter/shared";
+import { LOCALE_INFO, PERMISSIONS, formatDate, formatDigits, type DigitStyle, type Locale } from "@arya-hms/shared";
 import { isoToCal } from "@/lib/calendar";
 
 const MONTHS_FA = ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"];
